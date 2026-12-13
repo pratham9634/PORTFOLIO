@@ -1,0 +1,104 @@
+﻿.toolbox {
+  padding:105px 6vw 96px;background:radial-gradient(ellipse at 58% 98%,#446a58,transparent 74%),#142e28;
+  color:#fff8e7;--honey:#efbd67;--iron:#173d33;
+}
+.toolbox-title,.tool-case {width:min(100%,1170px);margin:auto}
+.toolbox-title,.tray-label,.tool-stickers,.tool-drawers button,.tool-stickers button,.tool-projects :is(a,button),.tool-projects h4 {display:flex;align-items:center;gap:10px}
+.toolbox-title {justify-content:space-between;margin-bottom:60px;align-items:end}
+.toolbox-title div p,.tray-label,.tool-projects h4 {font:600 11px var(--font-mono);text-transform:uppercase;letter-spacing:.09em}
+.toolbox-title div p {color:#cfdecc;margin-bottom:10px}
+.toolbox-title h2 {font:700 clamp(42px,5.3vw,73px)/1 var(--font-heading);letter-spacing:-.06em}
+.toolbox-title h2 em {font:700 1.3em/.8 var(--font-hand);color:var(--honey)}
+.toolbox-title>p {font:400 19px/1.35 var(--font-kalam);transform:rotate(-2deg);color:#f1e6c9}
+.tool-case {
+  display:grid;grid-template-columns:25% 1fr;gap:17px;position:relative;
+  padding:21px;background:linear-gradient(165deg,#c1b59b,#e3d9c4 23%,#b6aa92 88%,#bcb29d);
+  border-radius:21px;box-shadow:inset 0 2px 2px #fff9,inset 0 -3px 5px #342b1944,0 5px #887d65,0 9px #514b40,0 21px 28px #09191488;
+}
+.tool-handle {position:absolute;bottom:99.6%;left:39%;width:22%;height:43px;border:13px solid #0d1d19;border-bottom:0;border-radius:23px 23px 0 0;box-shadow:inset 0 3px #0008,0 -2px #6c8375}
+.tool-handle:after,.tool-handle:before {content:'';position:absolute;bottom:0;left:-22px;width:31px;height:15px;border-radius:4px 4px 0 0;background:linear-gradient(90deg,#756845,#ecce8c 29%,#a18b5a 60%,#756845)}
+.tool-handle:after {left:auto;right:-22px}
+.tool-drawers {display:grid;grid-template-rows:repeat(7,1fr);gap:8px;padding:7px;border-radius:12px;background:#14231d;box-shadow:0 1px 0 #fff8}
+.tool-drawers button {
+  padding:10px clamp(10px,1.25vw,20px);justify-content:start;text-align:left;
+  font:650 clamp(13px,1.1vw,17px) var(--font-sans);color:#fbf6e6;background:linear-gradient(#3f6557,#284b3f);
+  border-radius:6px;box-shadow:inset 0 1px #91a893,inset 0 -3px #203e34,0 3px 1px #0006;
+  transition:transform .24s,background .24s;
+}
+.tool-drawers button svg {flex:none}
+.tool-drawers button i {margin-left:auto;width:24px;height:7px;border-radius:5px;background:linear-gradient(#baa46d,#edd294,#987a46);box-shadow:0 3px 3px #011d1399;flex:none}
+.tool-drawers button:hover {transform:translateX(3px)}
+.tool-drawers button[aria-pressed=true] {color:#31291a;background:linear-gradient(#f6ce7f,#e4af52);box-shadow:inset 0 1px #fff5ac,inset 0 -3px #af742d,0 5px 4px #0005;transform:translateX(6px)}
+.tool-tray {
+  padding:clamp(18px,2.35vw,38px);background:radial-gradient(#6a58302b 1px,transparent 1px) 0 0/16px 16px,#f4efdf;
+  border-radius:13px;border:2px solid #746a53;box-shadow:inset 2px 5px 12px #56451f36,0 1px 2px #fff9;
+  color:#24322a;min-width:0;display:flex;flex-direction:column;
+}
+.tray-label {justify-content:space-between;color:#685b45;border-bottom:1px dashed #9c8c6c;padding-bottom:14px}
+.tray-label strong {font:700 22px var(--font-heading);letter-spacing:-.04em;text-transform:none;color:var(--iron)}
+.tool-stickers {flex-wrap:wrap;align-content:center;gap:14px 12px;min-height:170px;padding:26px 0}
+.tool-stickers button {
+  font:700 14px/1.15 var(--font-sans);gap:8px;padding:10px 14px;
+  background:#fffdf7;border:1px solid #dbd5c5;border-radius:10px;
+  box-shadow:0 2px #bbb29e,0 4px 6px #4735141a;transition:transform .22s;
+}
+.tool-stickers button:nth-child(odd) {rotate:-1deg}
+.tool-stickers button:nth-child(3n) {rotate:2deg}
+.tool-stickers button:hover {transform:translateY(-4px) rotate(-2deg)}
+.tool-stickers img,.tool-stickers svg {width:24px;height:24px;object-fit:contain}
+.tool-stickers button[aria-pressed=true] {background:#ffe4a4;box-shadow:0 0 0 2px #285444,0 4px 0 #285444;rotate:0deg}
+.tool-detail {display:grid;grid-template-columns:1fr 1.1fr;gap:30px;background:#fffaf0;padding:24px 26px;box-shadow:0 3px 7px #62431921;position:relative;border:1px solid #dcccaf;flex:1}
+.tool-detail:before {content:'';position:absolute;width:86px;left:12%;top:-8px;height:21px;transform:rotate(-3deg);background:#dbc08899}
+.tool-detail h3 {font:700 clamp(30px,3.1vw,44px)/1 var(--font-hand);color:var(--iron);margin:5px 0 12px;overflow-wrap:anywhere}
+.tool-detail p {font-size:15px;line-height:1.65;color:#594f42}
+.tool-projects {border-left:1px dashed #c8b896;padding-left:24px}
+.tool-projects h4 {color:#746344;justify-content:space-between;margin-bottom:9px}
+.tool-projects :is(button,a) {width:100%;text-align:left;justify-content:space-between;font:650 14px var(--font-sans);color:var(--iron);min-height:36px;border-bottom:1px solid #ded4bf}
+.tool-projects svg {flex:none}
+.tool-projects small {display:inline-block;background:#f2d996;margin-left:5px;color:#5d3d12;font:500 10px var(--font-mono);padding:1px 4px;border-radius:3px}
+.tool-projects :is(button,a):hover {color:#995923}
+.toolbox :is(a,button):focus-visible {outline:3px solid #cf8233;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+  .tool-stickers {animation:drawer-in .34s cubic-bezier(.2,.75,.3,1)}
+  .tool-detail>div:first-child {animation:drawer-in .24s ease-out}
+  @keyframes drawer-in {from{transform:translateY(-8px);opacity:.35}}
+}
+@media(max-width:980px) {
+  .toolbox {padding:96px 4vw 64px}
+  .tool-case {grid-template-columns:1fr;padding:15px;gap:13px}
+  .tool-drawers {display:flex;flex-wrap:wrap}
+  .tool-drawers button {flex:1 0 auto;justify-content:center;gap:6px;min-height:44px}
+  .tool-drawers button i {display:none}
+  .tool-drawers button[aria-pressed=true],.tool-drawers button:hover {transform:none}
+  .tool-stickers {min-height:0}
+}
+@media(max-width:620px) {
+  .toolbox-title {align-items:start;flex-direction:column;gap:19px;margin-bottom:44px}
+  .toolbox-title>p {font-size:16px;transform:none}
+  .toolbox-title br {display:none}
+
+  .tool-case {padding:9px;border-radius:14px;gap:9px}
+  .tool-handle {height:30px;left:32%;width:36%;border-width:9px}
+  .tool-drawers {padding:5px;gap:5px}
+  .tool-drawers button {padding:7px 6px;font-size:12px;gap:4px}
+  .tool-drawers button svg {width:14px;height:14px}
+  .tool-tray {padding:15px 12px}
+  .tray-label {font-size:9px;gap:4px;letter-spacing:.02em}
+  .tray-label strong {font-size:17px}
+  .tool-stickers {padding:18px 0 24px;gap:9px}
+  .tool-stickers button {font-size:12px;padding:8px 9px;min-height:41px;gap:6px}
+  .tool-stickers img,.tool-stickers svg {width:19px;height:19px}
+  .tool-detail {grid-template-columns:1fr;padding:18px 15px;gap:16px}
+  .tool-detail p {font-size:14px}
+  .tool-projects {border-left:0;border-top:1px dashed #c8b896;padding:12px 0 0}
+  .tool-projects :is(button,a) {min-height:43px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .tool-drawers button,.tool-stickers button {transition:none}
+}
+
+.tool-projects .more-matches {border:0;color:#865123}
+@media(min-width:981px){.tool-detail{min-height:220px}}
+
+.in-toolbox .signature {color:#fff9ec;text-shadow:none}
+.in-toolbox .signature strong {background:#fff9ec;color:#142e28}

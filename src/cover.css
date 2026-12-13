@@ -1,0 +1,58 @@
+.journal-header {
+  position: fixed; z-index: 45; inset: 22px 5vw auto;
+  display: flex; align-items: center; justify-content: space-between;
+  color: #211d18; pointer-events: none;
+  font: 700 14px var(--font-sans);
+}
+.journal-header :is(a,button,nav) { pointer-events: auto }
+.signature,.glass-bar,.glass-bar > *, .index-title,#journal-index a,.index-links {
+  display:flex; align-items:center; gap:10px;
+}
+.signature {font:700 26px var(--font-hand); text-shadow:0 0 4px #fff,0 0 10px #fff}
+.signature strong {
+  background:#20211c;color:#fff9e9;display:grid;place-items:center;
+  border-radius:52% 48% 55% 45%; width:46px;height:46px;transform:rotate(-7deg);text-shadow:none;
+}
+.glass-bar,#journal-index {
+  background:linear-gradient(145deg,#fffef8,#f6efe3);
+  border:1px solid #fff;
+  box-shadow:0 8px 25px #3928121a,0 2px 5px #36291818,inset 0 2px 2px white,inset 0 -2px 3px #72564029;
+}
+.glass-bar {width:340px; height:56px; border-radius:30px; padding:6px; gap:0}
+.glass-bar > * {flex:1; justify-content:center; height:100%; border-radius:30px; gap:5px}
+.glass-bar button,.cover-actions a:first-child {background:#203f33;color:#fffaf0}
+.glass-bar button:hover,.cover-actions a:first-child:hover {background:#126046}
+.glass-bar a:hover,#journal-index a:hover {background:#ffffffbc; color:#15553e}
+#journal-index {
+  position:absolute;right:0;top:calc(100% + 10px);width:min(340px,100%);
+  padding:12px; border-radius:26px; max-height:calc(100dvh - 102px);overflow:auto;
+  overscroll-behavior:contain;
+}
+.index-title {justify-content:space-between;padding:10px 14px;font:700 22px var(--font-hand)}
+.index-title kbd,#journal-index small {font:500 11px var(--font-mono);color:#60513e}
+#journal-index a {height:47px; padding:0 14px; border-radius:14px}
+#journal-index a svg {margin-left:auto}
+.index-links {border-top:1px dashed #79624666; justify-content:space-between;gap:0;font-size:12px}
+@media(min-width:800px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .journal-header[data-glass=true] .glass-bar {
+    background:linear-gradient(165deg,#fffdf6ae,#fcf4df70 53%,#fff9ebbb);
+    backdrop-filter:url("#nav-lens") saturate(1.35);
+  }
+  .journal-header[data-glass=true] #journal-index {
+    background:linear-gradient(140deg,#fffef6d9,#fff8eabd);
+    backdrop-filter:url("#index-lens") blur(3px) saturate(1.4);
+    animation:open-index .18s ease-out;
+  }
+  @keyframes open-index {from{transform:translateY(-6px);opacity:0}}
+}
+
+@media(max-width:799px) {
+  .journal-header {inset:14px 4vw auto;font-size:12px}
+  .signature span,.index-title kbd {display:none}
+  .signature strong {width:38px;height:38px;font-size:22px}
+  .glass-bar {width:min(75vw,310px);height:49px;padding:4px}
+  .glass-bar > * {gap:2px}
+}
+@media(max-width:370px) {
+  .glass-bar a svg {display:none}
+}

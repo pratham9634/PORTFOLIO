@@ -245,7 +245,7 @@ export const FRONTEND_PROJECTS: ProjectVolume[] = [
     githubUrl: "https://github.com/pratham9634/POKEDEX",
     liveUrl: "https://pratham9634.github.io/POKEDEX/",
     techStack: ["JavaScript", "HTML5", "CSS3", "PokeAPI", "Canvas"],
-    image: "https://thfvnext.bing.com/th/id/OIP.yG2PURpnqkR0h-AGwaoXMAHaEK?w=330&h=185&c=7&r=0&o=5&cb=thfvnext&dpr=1.3&pid=1.7",
+    image: "",
     stats: [
       { label: "Entries", value: "800+" },
       { label: "Search", value: "Client Fast" },
@@ -297,7 +297,7 @@ export const FRONTEND_PROJECTS: ProjectVolume[] = [
     githubUrl: "https://github.com/pratham9634/DICE_GAME-REACT-PROJECT",
     liveUrl: "https://game6dice.netlify.app/",
     techStack: ["React", "CSS3 Grid", "Web Audio API", "State Trees"],
-    image: "https://th.bing.com/th/id/OIP.WbnOVlxY0aPBrTPYm1tAqgHaEo?w=269&h=180&c=7&r=0&o=5&dpr=1.5&pid=1.7",
+    image: "",
     stats: [
       { label: "Physics", value: "3D CSS" },
       { label: "State", value: "Deterministic" },
@@ -349,7 +349,7 @@ export const FRONTEND_PROJECTS: ProjectVolume[] = [
     githubUrl: "https://github.com/pratham9634/agency",
     liveUrl: "https://agency-beige-psi.vercel.app/",
     techStack: ["React", "CSS3", "Framer Motion", "Vite"],
-    image: "/projects/virtual-classroom-frontened.jpeg",
+    image: "",
     stats: [
       { label: "Design", value: "Agency-Grade" },
       { label: "Animations", value: "Scroll-Triggered" },
@@ -404,7 +404,7 @@ export const FULLSTACK_PROJECTS: ProjectVolume[] = [
     githubUrl: "https://github.com/pratham9634/api-guard",
     liveUrl: "https://api-guard-one.vercel.app/",
     techStack: ["React", "Node.js", "Express", "MongoDB", "PostgreSQL", "RabbitMQ", "JWT", "bcrypt"],
-    image: "/projects/Campus_cart.jpeg",
+    image: "",
     stats: [
       { label: "Architecture", value: "Multi-Tenant" },
       { label: "Auth", value: "JWT + RBAC" },
@@ -509,7 +509,7 @@ export const FULLSTACK_PROJECTS: ProjectVolume[] = [
     githubUrl: "https://github.com/pratham9634/knowledge_hub",
     liveUrl: "https://knowledge-hub-o9bs.vercel.app/",
     techStack: ["Next.js", "FastAPI", "MongoDB", "Supabase", "JWT", "React Query", "Tailwind CSS", "shadcn/ui"],
-    image: "/projects/Campus_cart.jpeg",
+    image: "",
     stats: [
       { label: "API Calls", value: "-30% via debounce" },
       { label: "Storage", value: "Supabase" },
@@ -561,7 +561,7 @@ export const FULLSTACK_PROJECTS: ProjectVolume[] = [
     githubUrl: "https://github.com/pratham9634/CHATON",
     liveUrl: "https://chat-on-4fl9.onrender.com/login",
     techStack: ["React", "Node.js", "Socket.io", "Express", "MongoDB", "Tailwind"],
-    image: "https://tse3.mm.bing.net/th/id/OIP.mBiUh6nShdoFAAdSd8R4eQHaHa?r=0&cb=thfvnext&pid=ImgDet&w=199&h=199&c=7&dpr=1.3&o=7&rm=3",
+    image: "",
     stats: [
       { label: "Protocols", value: "WebSocket" },
       { label: "Latency", value: "<20ms" },
@@ -668,7 +668,7 @@ export const AI_PROJECTS: ProjectVolume[] = [
     githubUrl: "https://github.com/pratham9634/EVAL_CHATBOT_UI",
     liveUrl: "https://eval-chatbot-ui.vercel.app/",
     techStack: ["React", "Vite", "Tailwind CSS", "Python", "LLM Judge Pipelines"],
-    image: "/projects/Ai_Interview.png",
+    image: "",
     stats: [
       { label: "Evaluation", value: "Multi-Criteria" },
       { label: "Checking", value: "Citation + SOP" },
@@ -723,7 +723,7 @@ export const UPCOMING_PROJECTS: ProjectVolume[] = [
     githubUrl: "",
     liveUrl: "",
     techStack: ["Python", "LangChain", "Qdrant / Pinecone", "FastAPI", "Next.js", "Cohere Rerank", "Ollama / GPT-4o"],
-    image: "/projects/UI_LIbrary.jpeg",
+    image: "",
     stats: [
       { label: "Search Mode", value: "Hybrid (Dense+BM25)" },
       { label: "Latency", value: "<180ms" },
@@ -775,7 +775,7 @@ export const UPCOMING_PROJECTS: ProjectVolume[] = [
   githubUrl: "",
   liveUrl: "",
   techStack: ["Python", "FastAPI", "React", "TypeScript", "Pandas", "DuckDB", "Scikit-learn", "XGBoost", "LightGBM", "CatBoost", "AutoGluon", "Optuna", "SHAP", "Plotly", "Docker", "PostgreSQL"],
-  image: "/projects/Nptel_Machine_Learning.jpeg",
+  image: "",
   stats: [
     { label: "Input", value: "CSV / Excel" },
     { label: "ML Tasks", value: "Classification + Regression" },

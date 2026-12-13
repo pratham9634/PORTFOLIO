@@ -1,4 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800;900&family=Google+Sans+Flex:opsz,wght@6..144,1..1000&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Rubik+Spray+Paint&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@400;500;600;700;800&family=Architects+Daughter&family=Caveat:wght@400;500;600;700&family=Gochi+Hand&family=Patrick+Hand&family=Kalam:wght@300;400;700&family=Shadows+Into+Light&display=swap');
+@import '@fontsource-variable/syne';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/caveat';
+@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource/kalam/latin-400.css';
+@import '@fontsource/kalam/latin-700.css';
+
 
 @tailwind base;
 @tailwind components;
@@ -6,13 +12,13 @@
 
 :root {
   --font-spray: 'Rubik Spray Paint', cursive, system-ui;
-  --font-sans: 'Plus Jakarta Sans', 'Google Sans Flex', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-heading: 'Syne', 'Cabinet Grotesk', 'Helvetica Now Display', sans-serif;
-  --font-display: 'Cabinet Grotesk', 'Syne', sans-serif;
-  --font-body: 'Plus Jakarta Sans', 'Google Sans Flex', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Space Grotesk', monospace;
+  --font-sans: 'Plus Jakarta Sans Variable', 'Google Sans Flex', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Syne Variable', 'Cabinet Grotesk', 'Helvetica Now Display', sans-serif;
+  --font-display: 'Cabinet Grotesk', 'Syne Variable', sans-serif;
+  --font-body: 'Plus Jakarta Sans Variable', 'Google Sans Flex', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'Space Grotesk', monospace;
   --font-sketch: 'Architects Daughter', cursive, sans-serif;
-  --font-hand: 'Caveat', cursive, sans-serif;
+  --font-hand: 'Caveat Variable', cursive, sans-serif;
   --font-marker: 'Patrick Hand', cursive, sans-serif;
   --font-doodle: 'Gochi Hand', cursive, sans-serif;
   --font-kalam: 'Kalam', cursive, sans-serif;

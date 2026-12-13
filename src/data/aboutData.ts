@@ -106,7 +106,7 @@ export const DEFAULT_ABOUT_DATA: AboutData = {
     rotation: 1.5,
   },
   character: {
-    image: '/images/sketchbook_character.jpg',
+    image: '/images/sketchbook_character.webp',
     alt: 'Developer sketch wearing sunglasses, hoodie, sneakers, sitting on chair with coffee mug',
     mugLabel: 'LATTE',
     quote: "Code is not just what I write, it's how I solve problems and make ideas real.",
@@ -160,7 +160,7 @@ export const DEFAULT_ABOUT_DATA: AboutData = {
     ],
   },
   polaroid: {
-    image: '/images/sketchbook_polaroid.jpg',
+    image: '/images/sketchbook_polaroid.webp',
     caption: 'KEEP EXPLORING',
     alt: 'Cross-hatch ink mountain landscape sketch',
     rotation: 2.5,

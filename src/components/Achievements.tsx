@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import {
   CODING_PROFILES,
   ACHIEVEMENTS,
@@ -14,7 +14,7 @@ import { MaskingTape } from './sketchbook/SketchDoodles';
 import {
   Trophy,
   ExternalLink,
-  Sparkles,
+  Search, X,
   Flame,
   ShieldCheck,
 } from 'lucide-react';
@@ -136,6 +136,44 @@ const NOTE_COLOR_STYLES: Record<
 };
 
 /** Coding Profile Sticky Note Card */
+function tilt(e:React.PointerEvent<HTMLDivElement>){
+  if(e.pointerType!=='mouse'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const el=e.currentTarget, r=el.getBoundingClientRect();
+  const x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
+  el.style.rotate=(.5-y)+' '+(x-.5)+' 0 '+Math.hypot(x-.5,y-.5)*8+'deg';
+  el.style.setProperty('--shine',x*100+'%');
+}
+
+function Inspect({item}:{item:AchievementItem|CertificationItem}){
+  const dialog=React.useRef<HTMLDialogElement>(null);
+  const [show,setShow]=useState(false);
+  const [zoom,setZoom]=useState(false);
+  const cert='issuer' in item;
+  const link=cert?item.verifyUrl:item.link;
+  return <>
+    <button className="inspect-note" onClick={()=>{setShow(true);dialog.current?.showModal()}}>
+      {cert?<Search size={16}/>:<Trophy size={16}/>}{cert?'Inspect certificate':'Open achievement'}
+    </button>
+    <dialog ref={dialog} className="award-view" data-lenis-prevent="" aria-label={item.title}
+      onClose={()=>{setShow(false);setZoom(false)}}>
+      {show && <>
+        <button className="award-close" aria-label="Close details" onClick={()=>dialog.current?.close()}><X/></button>
+        <small>{cert?item.issuer:item.event}</small>
+        <h3>{item.title}</h3>
+        {cert?<><button className="inspect-note" aria-pressed={zoom} onClick={()=>setZoom(!zoom)}><Search size={17}/>{zoom?'Actual size':'Magnify 2×'}</button>
+          <div className="credential-window" tabIndex={0}>
+            <iframe title={item.title} className={zoom?'magnified':''} src={item.verifyUrl.replace(/\/view.*/,'/preview')}/>
+          </div>
+          <p>{item.skills.join(' · ')}</p></>:<>
+          <strong>{item.rankBadge}</strong>
+          <p>{item.description}</p><small>{item.date}</small>
+        </>}
+        <a href={link} target="_blank" rel="noopener noreferrer">{cert?'Open original in Drive':'View profile'} ↗</a>
+      </>}
+    </dialog>
+  </>;
+}
+
 const CodingProfileCard: React.FC<{ profile: CodingProfile }> = ({ profile }) => {
   const style = NOTE_COLOR_STYLES[profile.noteColor] || NOTE_COLOR_STYLES.yellow;
 
@@ -175,9 +213,10 @@ const CodingProfileCard: React.FC<{ profile: CodingProfile }> = ({ profile }) =>
         rotate: `${profile.rotation}deg`,
         borderRadius: '20px 6px 24px 7px / 7px 22px 5px 22px',
       }}
-      className={`relative p-5 sm:p-6 ${style.bg} border-2 border-[#1c1917] shadow-[4px_5px_0px_#1c1917,0_12px_24px_rgba(0,0,0,0.06)] hover:shadow-[7px_10px_0px_#1c1917,0_20px_40px_rgba(0,0,0,0.14)] flex flex-col justify-between cursor-pointer group`}
+      onPointerMove={tilt} onPointerLeave={e=>{e.currentTarget.style.rotate='none'}}
+      className={`wall-note collectible relative p-5 sm:p-6 ${style.bg} border-2 border-[#1c1917] shadow-[4px_5px_0px_#1c1917,0_12px_24px_rgba(0,0,0,0.06)] hover:shadow-[7px_10px_0px_#1c1917,0_20px_40px_rgba(0,0,0,0.14)] flex flex-col justify-between cursor-pointer group`}
     >
-      {/* 3D Push Pin at Top Center */}
+      <small className="serial">№ 0{CODING_PROFILES.indexOf(profile)+1} / 05</small>
       <div className="absolute -top-4.5 left-1/2 -translate-x-1/2 z-20">
         <PushPin color={profile.pinColor} size="md" />
       </div>
@@ -187,8 +226,7 @@ const CodingProfileCard: React.FC<{ profile: CodingProfile }> = ({ profile }) =>
         <div className="border-b-2 border-dashed border-[#1c1917]/20 pb-3 flex flex-col gap-2 items-start">
           {/* Platform Title */}
           <div
-            className="text-xl sm:text-2xl font-black tracking-tight text-[#1c1917]"
-            style={{ fontFamily: 'var(--font-heading)' }}
+            className="platform-name"
           >
             {profile.platform}
           </div>
@@ -249,7 +287,7 @@ const CodingProfileCard: React.FC<{ profile: CodingProfile }> = ({ profile }) =>
           {profile.breakdown.map((item, idx) => (
             <div
               key={idx}
-              className="p-2 rounded-lg bg-white/70 text-center border border-[#1c1917]/35 shadow-[1px_1px_0px_rgba(28,25,23,0.3)]"
+              className="px-0.5 py-2 rounded-lg bg-white/70 text-center border border-[#1c1917]/35 shadow-[1px_1px_0px_rgba(28,25,23,0.3)]"
             >
               <div className="text-[10px] font-mono font-semibold text-neutral-700 uppercase">
                 {item.label}
@@ -271,7 +309,7 @@ const CodingProfileCard: React.FC<{ profile: CodingProfile }> = ({ profile }) =>
       {/* Footer Highlight Quote / Note */}
       <div className="mt-3.5 pt-2.5 border-t-2 border-dashed border-[#1c1917]/20 flex items-center justify-between text-xs">
         <span
-          className="font-semibold text-neutral-900 leading-snug line-clamp-2"
+          className="font-semibold text-neutral-900 leading-snug"
           style={{ fontFamily: 'var(--font-hand)', fontSize: '15px' }}
         >
           ✏️ {profile.highlight}
@@ -321,7 +359,8 @@ const AchievementCard: React.FC<{ achievement: AchievementItem }> = ({ achieveme
         rotate: `${achievement.rotation}deg`,
         borderRadius: '22px 5px 20px 6px / 6px 24px 6px 20px',
       }}
-      className={`relative p-5 sm:p-6 ${style.bg} border-2 border-[#1c1917] shadow-[4px_5px_0px_#1c1917,0_12px_24px_rgba(0,0,0,0.06)] hover:shadow-[7px_10px_0px_#1c1917,0_20px_40px_rgba(0,0,0,0.14)] flex flex-col justify-between cursor-pointer group`}
+      onPointerMove={tilt} onPointerLeave={e=>{e.currentTarget.style.rotate='none'}}
+      className={`wall-note prize relative p-5 sm:p-6 ${style.bg} border-2 border-[#1c1917] shadow-[4px_5px_0px_#1c1917,0_12px_24px_rgba(0,0,0,0.06)] hover:shadow-[7px_10px_0px_#1c1917,0_20px_40px_rgba(0,0,0,0.14)] flex flex-col justify-between cursor-pointer group`}
     >
       {/* Push Pin */}
       <div className="absolute -top-4.5 left-1/2 -translate-x-1/2 z-20">
@@ -401,6 +440,7 @@ const AchievementCard: React.FC<{ achievement: AchievementItem }> = ({ achieveme
           </motion.a>
         )}
       </div>
+      <Inspect item={achievement}/>
     </motion.div>
   );
 };
@@ -445,7 +485,8 @@ const CertificationCard: React.FC<{ cert: CertificationItem }> = ({ cert }) => {
         rotate: `${cert.rotation}deg`,
         borderRadius: '20px 6px 22px 6px / 6px 22px 6px 20px',
       }}
-      className={`relative p-5 sm:p-6 ${style.bg} border-2 border-[#1c1917] shadow-[4px_5px_0px_#1c1917,0_12px_24px_rgba(0,0,0,0.06)] hover:shadow-[7px_10px_0px_#1c1917,0_20px_40px_rgba(0,0,0,0.14)] flex flex-col justify-between cursor-pointer group`}
+      onPointerMove={tilt} onPointerLeave={e=>{e.currentTarget.style.rotate='none'}}
+      className={`wall-note credential relative p-5 sm:p-6 ${style.bg} border-2 border-[#1c1917] shadow-[4px_5px_0px_#1c1917,0_12px_24px_rgba(0,0,0,0.06)] hover:shadow-[7px_10px_0px_#1c1917,0_20px_40px_rgba(0,0,0,0.14)] flex flex-col justify-between cursor-pointer group`}
     >
       {/* Push Pin or Binder Clip */}
       <div className="absolute -top-4.5 left-1/2 -translate-x-1/2 z-20">
@@ -532,6 +573,7 @@ const CertificationCard: React.FC<{ cert: CertificationItem }> = ({ cert }) => {
           View Certificate <ExternalLink className="w-3.5 h-3.5" />
         </motion.a>
       </div>
+      <Inspect item={cert}/>
     </motion.div>
   );
 };
@@ -542,55 +584,37 @@ export const Achievements: React.FC = () => {
   const CATEGORY_TABS: { id: NoteCategory; label: string; count: number }[] = [
     {
       id: 'all',
-      label: '📌 All Pinned Notes',
+      label: 'All notes',
       count: CODING_PROFILES.length + ACHIEVEMENTS.length + CERTIFICATIONS.length,
     },
     {
       id: 'stats',
-      label: '⚡ Coding Stats & Profiles',
+      label: 'Coding profiles',
       count: CODING_PROFILES.length,
     },
     {
       id: 'achievements',
-      label: '🏆 Achievements & Rankings',
+      label: 'Rankings',
       count: ACHIEVEMENTS.length,
     },
     {
       id: 'certifications',
-      label: '📜 Certifications & Badges',
+      label: 'Certificates',
       count: CERTIFICATIONS.length,
     },
   ];
 
   return (
-    <section
+    <MotionConfig reducedMotion="user"><section
       id="achievements"
-      className="relative w-full py-24 sm:py-32 lg:py-36 tactile-menu-bg overflow-hidden select-none border-t border-[#1c1917]/15"
+      className="relative w-full py-24 sm:py-32 lg:py-36 overflow-hidden select-none border-t border-[#1c1917]/15"
     >
       <div className="max-w-6xl mx-auto px-5 sm:px-8 md:px-12 lg:px-16">
         {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
-          <div
-            className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-neutral-300 bg-white/80 backdrop-blur-xs text-xs sm:text-[13px] font-mono uppercase tracking-widest text-neutral-700 shadow-2xs mb-4"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            [ 05 — PROWESS & RECOGNITION ]
-          </div>
-
-          <h2
-            className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-neutral-900 uppercase"
-            style={{ fontFamily: 'var(--font-heading)' }}
-          >
-            Achievements & Stats
-          </h2>
-
-          <p
-            className="mt-3 text-base sm:text-xl text-neutral-600 font-medium"
-            style={{ fontFamily: 'var(--font-hand)', fontSize: '22px' }}
-          >
-            Pinned coding milestones, problem solving metrics, rankings & verified licenses.
-          </p>
-
+        <div className="chapter mb-12">
+          <small>05 / Achievements</small>
+          <h2>My <em>trophy wall</em></h2>
+          <p>Contest ranks, coding profiles and certificates.</p>
           {/* Category Filter Pills (Sketch Stamp Style with Spring Bounce) */}
           <div className="mt-8 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
             {CATEGORY_TABS.map((tab) => {
@@ -598,7 +622,7 @@ export const Achievements: React.FC = () => {
               return (
                 <motion.button
                   key={tab.id}
-                  onClick={() => setCategory(tab.id)}
+                  aria-pressed={isActive} onClick={() => setCategory(tab.id)}
                   whileHover={{ scale: 1.06, y: -2, transition: { type: 'spring', stiffness: 450, damping: 14 } }}
                   whileTap={{ scale: 0.94, transition: { type: 'spring', stiffness: 500, damping: 15 } }}
                   className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold cursor-pointer flex items-center gap-2 transition-colors ${
@@ -687,7 +711,7 @@ export const Achievements: React.FC = () => {
           <EaselLegs />
         </div>
       </div>
-    </section>
+    </section></MotionConfig>
   );
 };
 

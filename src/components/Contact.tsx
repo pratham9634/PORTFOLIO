@@ -1,22 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { motion } from "motion/react";
-import {
-  Mail,
-  Phone,
-  Copy,
-  Check,
-  ArrowUpRight,
-  Sparkles,
-  Clock,
-  MapPin,
-} from "lucide-react";
-import ElasticMesh from "./ElasticMesh";
-
-// Premium Unsplash high-resolution abstract texture for the WebGL Elastic Mesh
-const MESH_BG_IMAGE =
-  "https://images.unsplash.com/photo-1782825550656-831d0dd96923?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHx0b3BpYy1mZWVkfDE1fENEd3V3WEpBYkV3fHxlbnwwfHx8fHw%3D";
+import { useEffect, useRef, useState } from 'react';
+import { Copy, Check, ArrowUpRight } from 'lucide-react';
+import './evening.css';
+import { lightMode } from '../hooks/useSmoothScroll';
 
 const SOCIAL_LINKS = [
   {
@@ -69,8 +56,7 @@ const SOCIAL_LINKS = [
   },
 ];
 
-export const Contact: React.FC = () => {
-  const [copiedItem, setCopiedItem] = useState<string | null>(null);
+function LocalTime(){
   const [currentTime, setCurrentTime] = useState("");
 
   // Live Local Time ticker
@@ -82,15 +68,27 @@ export const Contact: React.FC = () => {
           hour: "2-digit",
           minute: "2-digit",
           second: "2-digit",
-          hour12: true,
+          hour12: true, timeZone:"Asia/Kolkata",
         })
       );
     };
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
-    return () => clearInterval(interval);
+    let timer:number|undefined;
+    const observer=new IntersectionObserver(([entry])=>{
+      window.clearInterval(timer);
+      if(entry.isIntersecting){
+        updateTime();
+        timer=window.setInterval(updateTime,1000);
+      }
+    });
+    observer.observe(document.getElementById('contact')!);
+    return ()=>{observer.disconnect();window.clearInterval(timer)};
   }, []);
 
+  return <small>Remote / Worldwide · {currentTime} IST</small>;
+}
+
+export const Contact: React.FC = () => {
+  const [copiedItem, setCopiedItem] = useState<string | null>(null);
   const handleCopy = async (text: string, label: string) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -101,261 +99,114 @@ export const Contact: React.FC = () => {
     }
   };
 
-  return (
-    <section
-      id="contact"
-      className="relative w-full tactile-menu-bg text-[#0f172a] py-24 sm:py-32 lg:py-36 px-6 sm:px-10 md:px-14 lg:px-18 overflow-hidden border-t border-[#1c1917]/15 selection:bg-black selection:text-white"
-    >
-      <div className="max-w-5xl mx-auto relative z-10">
-        {/* Section Top Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 mb-12 sm:mb-16 border-b border-black/[0.08]">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-neutral-100 border border-black/10 shadow-sm text-xs font-semibold tracking-wider text-neutral-800 uppercase">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>[ 06 — Contact & Collaboration ]</span>
-            </div>
-            <h2
-              className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-black"
-              style={{ fontFamily: "var(--font-heading)" }}
-            >
-              Let’s create something{" "}
-              <span
-                className="text-transparent bg-clip-text bg-gradient-to-r from-neutral-900 via-neutral-700 to-neutral-950 underline decoration-wavy decoration-orange-400/60 underline-offset-8"
-              >
-                extraordinary.
-              </span>
-            </h2>
-          </div>
 
-          <div className="flex items-center gap-4 text-xs sm:text-sm text-neutral-600 font-medium bg-neutral-50 px-4 py-2.5 rounded-2xl border border-black/[0.06] shadow-sm self-start sm:self-auto">
-            <div className="flex items-center gap-1.5">
-              <Clock className="w-4 h-4 text-emerald-600 animate-spin" style={{ animationDuration: "12s" }} />
-              <span className="font-mono font-bold text-neutral-900">{currentTime || "12:00:00 PM"}</span>
-            </div>
-            <span className="text-neutral-300">|</span>
-            <div className="flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-rose-500" />
-              <span>Remote / Worldwide</span>
-            </div>
-          </div>
-        </div>
-
-        {/* 2-Column Layout: Left Video of Character & Right Contact Card */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
-          
-          {/* ================= LEFT COLUMN: FULL HEIGHT WALKING CHARACTER ================= */}
-          <motion.div
-            initial={{ opacity: 0, x: -25 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5 flex items-center justify-center h-full min-h-[460px] lg:min-h-[600px] w-full relative order-2 lg:order-1 overflow-hidden"
-          >
-            {/* Seamless Character Walking Video blending into pure white */}
-            <div className="w-full h-full flex items-center justify-center relative">
-              <video
-                src="/video/Illustrated_character_walking.mp4"
-                autoPlay
-                loop
-                muted
-                playsInline
-                className="w-full h-full min-h-[460px] lg:min-h-[600px] object-contain mix-blend-multiply select-none pointer-events-none scale-110 sm:scale-130 lg:scale-150 transition-transform duration-500"
-              />
-            </div>
-          </motion.div> 
-
-          {/* ================= RIGHT COLUMN: THE MASTER CONTACT CARD WITH REAL UNSPLASH ELASTIC MESH ================= */}
-          <motion.div
-            initial={{ opacity: 0, x: 25 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7 h-full flex flex-col justify-between order-1 lg:order-2"
-          >
-            <div className="relative rounded-[2.25rem] border border-black/[0.12] shadow-[0_30px_70px_-15px_rgba(0,0,0,0.12)] overflow-hidden h-full flex flex-col justify-between group bg-black/5">
-              
-              {/* Interactive Elastic Mesh WebGL Canvas with Real Unsplash Texture (100% Full Bleed Background) */}
-              <div className="absolute inset-0 z-0 overflow-hidden pointer-events-auto rounded-[2.25rem] scale-150">
-                <ElasticMesh
-                  image={MESH_BG_IMAGE}
-                  color1="#18181b"
-                  color2="#3b82f6"
-                  highlight="#ffffff"
-                  gridColor="#ffffff"
-                  gridOpacity={0.18}
-                  showGrid={true}
-                  gridDensity={22}
-                  fullBleed={true}
-                  fit={1.05}
-                  tilt={0}
-                  borderRadius={0}
-                  stiffness={0.05}
-                  damping={0.18}
-                  grabRadius={0.65}
-                  pull={0.45}
-                  wobble={6.5}
-                  shading={0.35}
-                  interaction="hover"
-                  className="w-full h-full"
-                />
-              </div>
-
-              {/* Foreground Card Content with Crisp Typography & Premium Contrast */}
-              <div className="relative z-10 p-7 sm:p-9 md:p-10 flex flex-col justify-between h-full pointer-events-none">
-                <div>
-                  {/* Top Tag & Status */}
-                  <div className="flex items-center justify-between gap-3 mb-6 pointer-events-auto">
-                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 backdrop-blur-xl border border-white/90 text-xs font-bold text-neutral-900 shadow-md">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                      <span>Available for Opportunities</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 text-xs text-neutral-900 font-mono font-semibold bg-white/95 backdrop-blur-xl px-3.5 py-1.5 rounded-full border border-white/90 shadow-md">
-                      <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                      <span>[ Direct Channels ]</span>
-                    </div>
-                  </div>
-
-                  {/* Title with crisp drop shadow */}
-                  <h3
-                    className="text-2xl sm:text-3xl font-extrabold text-neutral-950 mb-3 tracking-tight pointer-events-auto drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]"
-                    style={{ fontFamily: "var(--font-heading)" }}
-                  >
-                    Have an ambitious vision? Let's talk.
-                  </h3>
-                  <p className="text-neutral-950 font-semibold text-sm sm:text-base leading-relaxed mb-8 pointer-events-auto drop-shadow-[0_1px_2px_rgba(255,255,255,1)]">
-                    Looking for collaboration, full-time engineering roles, or want to discuss a project?
-                    Reach out directly via email, phone, or any social handle below.
-                  </p>
-
-                  {/* Core Contact Items (Email & Phone) with Pure White Frosted Background */}
-                  <div className="space-y-3.5 mb-8 pointer-events-auto">
-                    {/* 1. Email Box */}
-                    <div className="p-4 sm:p-5 rounded-2xl bg-white/95 hover:bg-white backdrop-blur-2xl border border-white/90 flex items-center justify-between gap-3 transition-all duration-300 shadow-[0_8px_30px_rgba(0,0,0,0.12)] hover:shadow-[0_16px_40px_rgba(0,0,0,0.2)] hover:-translate-y-0.5 group/email">
-                      <div className="flex items-center gap-3.5 min-w-0">
-                        <div className="w-11 h-11 rounded-xl bg-black text-white flex items-center justify-center shrink-0 shadow-md group-hover/email:scale-105 transition-transform duration-200">
-                          <Mail className="w-5 h-5" />
-                        </div>
-                        <div className="truncate">
-                          <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 group-hover/email:text-neutral-700 transition-colors">
-                            Email Inbox
-                          </div>
-                          <a
-                            href="mailto:prathampetwal100@gmail.com"
-                            className="text-neutral-950 group-hover/email:text-black font-extrabold text-sm sm:text-base hover:underline truncate block transition-colors"
-                          >
-                            prathampetwal100@gmail.com
-                          </a>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => handleCopy("prathampetwal100@gmail.com", "email")}
-                          title="Copy Email"
-                          className="p-2.5 rounded-xl bg-neutral-100/90 hover:bg-black hover:text-white border border-black/5 hover:border-black text-neutral-700 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] shadow-sm hover:scale-110 active:scale-90 cursor-pointer"
-                        >
-                          {copiedItem === "email" ? (
-                            <Check className="w-4 h-4 text-emerald-500 stroke-[2.5]" />
-                          ) : (
-                            <Copy className="w-4 h-4 text-current" />
-                          )}
-                        </button>
-                        <a
-                          href="mailto:prathampetwal100@gmail.com"
-                          title="Send Email"
-                          className="p-2.5 rounded-xl bg-black text-white hover:bg-neutral-800 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] shadow-md hover:scale-110 active:scale-90"
-                        >
-                          <ArrowUpRight className="w-4 h-4" />
-                        </a>
-                      </div>
-                    </div>
-
-                    {/* 2. Phone / WhatsApp Box */}
-                    <div className="p-4 sm:p-5 rounded-2xl bg-white/95 hover:bg-white backdrop-blur-2xl border border-white/90 flex items-center justify-between gap-3 transition-all duration-300 shadow-[0_8px_30px_rgba(0,0,0,0.12)] hover:shadow-[0_16px_40px_rgba(0,0,0,0.2)] hover:-translate-y-0.5 group/phone">
-                      <div className="flex items-center gap-3.5 min-w-0">
-                        <div className="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-md group-hover/phone:scale-110 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]">
-                          <Phone className="w-5 h-5" />
-                        </div>
-                        <div className="truncate">
-                          <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 group-hover/phone:text-neutral-700 transition-colors">
-                            Phone / WhatsApp
-                          </div>
-                          <a
-                            href="tel:+919634496058"
-                            className="text-neutral-950 group-hover/phone:text-black font-extrabold text-sm sm:text-base hover:underline truncate block font-mono transition-colors"
-                          >
-                            +91 9634496058
-                          </a>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => handleCopy("+91 9634496058", "phone")}
-                          title="Copy Phone"
-                          className="p-2.5 rounded-xl bg-neutral-100/90 hover:bg-black hover:text-white border border-black/5 hover:border-black text-neutral-700 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] shadow-sm hover:scale-110 active:scale-90 cursor-pointer"
-                        >
-                          {copiedItem === "phone" ? (
-                            <Check className="w-4 h-4 text-emerald-500 stroke-[2.5]" />
-                          ) : (
-                            <Copy className="w-4 h-4 text-current" />
-                          )}
-                        </button>
-                        <a
-                          href="tel:+919634496058"
-                          title="Call Number"
-                          className="p-2.5 rounded-xl bg-black text-white hover:bg-neutral-800 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] shadow-md hover:scale-110 active:scale-90"
-                        >
-                          <ArrowUpRight className="w-4 h-4" />
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Social Channels Grid Inside The Same Card */}
-                <div className="pointer-events-auto">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 backdrop-blur-xl border border-white/90 text-[11px] font-bold uppercase tracking-wider text-neutral-900 shadow-md mb-3">
-                    <span>Social & Developer Profiles</span>
-                  </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                    {SOCIAL_LINKS.map((social) => (
-                      <a
-                        key={social.name}
-                        href={social.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-3.5 rounded-2xl bg-white/95 hover:bg-neutral-950 backdrop-blur-2xl border border-white/90 hover:border-black shadow-[0_8px_25px_rgba(0,0,0,0.1)] hover:shadow-2xl flex flex-col justify-between transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group/social hover:-translate-y-1.5 hover:scale-[1.04] active:scale-[0.96] cursor-pointer"
-                      >
-                        <div className="flex items-center justify-between mb-2.5">
-                          <span className="text-neutral-900 group-hover/social:text-white transition-colors duration-200">
-                            {social.icon}
-                          </span>
-                          <ArrowUpRight className="w-3.5 h-3.5 text-neutral-400 group-hover/social:text-white group-hover/social:translate-x-0.5 group-hover/social:-translate-y-0.5 transition-all duration-200" />
-                        </div>
-                        <div>
-                          <span className="text-xs font-extrabold text-neutral-950 group-hover/social:text-white transition-colors duration-200 block">
-                            {social.name}
-                          </span>
-                          <span className="text-[10px] text-neutral-500 group-hover/social:text-neutral-300 font-mono block truncate transition-colors duration-200 mt-0.5">
-                            {social.handle.replace("github.com/", "@").replace("linkedin.com/in/", "in/")}
-                          </span>
-                        </div>
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-            </div>
-          </motion.div>
-
-        </div>
+  const scene=useRef<HTMLElement>(null);
+  const pool=useRef<HTMLDivElement>(null);
+  const last=useRef(0);
+  useEffect(()=>{
+    const el=scene.current!;
+    const quiet=matchMedia('(prefers-reduced-motion: reduce), (hover:none) and (update:slow)');
+    let frame=0;
+    const sun=el.querySelector<HTMLElement>('.sun-disc')!;
+    const stars=el.querySelector<HTMLElement>('.constellations')!;
+    const sky=el.querySelector<HTMLElement>('.dusk')!;
+    let previous=-1;
+    const clamp=(n:number)=>Math.max(0,Math.min(n,1));
+    function paint(){
+      frame=0;
+      const rect=el.getBoundingClientRect();
+      if(rect.top>innerHeight || rect.bottom<0){
+        document.documentElement.classList.toggle('after-dark',rect.bottom<0);
+        return;
+      }
+      const t=lightMode || quiet.matches?1:clamp((innerHeight*.82-rect.top)/(rect.height-innerHeight*.18));
+      document.documentElement.classList.toggle('after-dark',rect.top<45 && t>.72);
+      if(previous===t)return;
+      previous=t;
+      const night=clamp((t-.43)*2.1);
+      sky.style.setProperty('--amber',String(clamp(t*2.2)));
+      sky.style.setProperty('--night',String(night));
+      stars.style.opacity=String(night);
+      sun.style.opacity=String(1-night);
+      sun.style.transform='translateY('+t*54+'svh)';
+    }
+    function update(){if(!frame)frame=requestAnimationFrame(paint)}
+    paint();
+    const observer=new IntersectionObserver(([entry])=>{
+      if(entry.isIntersecting) window.addEventListener('scroll',update,{passive:true});
+      else window.removeEventListener('scroll',update);
+      update();
+    },{rootMargin:'150px'});
+    observer.observe(el);
+    window.addEventListener('resize',update);
+    quiet.addEventListener('change',update);
+    return ()=>{
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      document.documentElement.classList.remove('after-dark');
+      window.removeEventListener('scroll',update);
+      window.removeEventListener('resize',update);
+      quiet.removeEventListener('change',update);
+    };
+  },[]);
+  function ripple(e:React.PointerEvent<HTMLDivElement>){
+    if(lightMode||e.pointerType!=='mouse'||e.timeStamp-last.current<170||!pool.current||
+       matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const rect=pool.current.getBoundingClientRect();
+    last.current=e.timeStamp;
+    const ring=document.createElement('i');
+    ring.style.left=(e.clientX-rect.left)+'px';
+    ring.style.top=(e.clientY-rect.top)+'px';
+    pool.current.append(ring);
+    ring.animate([{transform:'scale(.1)',opacity:.9},{transform:'scale(1.5)',opacity:0}],{duration:1350,easing:'ease-out'}).onfinish=()=>ring.remove();
+  }
+  return <section id="contact" ref={scene} className="evening">
+    <div className="dusk" onPointerMove={ripple}>
+      <div className="sun-disc"/>
+      <div className="constellations" aria-hidden="true">{Array.from({length:66},(_,i)=>
+        <span key={i} style={{left:(i*37.23%100)+'%',top:(i*i*7.37%95)+'%',fontSize:10+i%11}}>{i%4?'·':'✧'}</span>)}</div>
+      <svg className="valley" viewBox="0 0 1440 390" preserveAspectRatio="none" aria-hidden="true">
+        <defs><path id="pine" d="M0 0l-9 21 4 -1 -10 19 6 -2 -11 20 17 -3v12h6V54l17 3 -11 -20 6 2 -10 -19 5 1z"/></defs>
+        <path fill="#355447" opacity=".36" d="M0 80L175 6 310 91 530 36 790 135 968 43 1034 70 1230 4 1440 84V390H0Z"/>
+        <path fill="#214c43" opacity=".75" d="M0 64Q162 18 390 140T947 120L1150 68 1250 95 1440 21V390H0Z"/>
+        <path fill="#12372f" d="M0 98 Q315 225 709 188T1440 86V390H0Z"/>
+        <g fill="#12372f">{Array.from({length:72},(_,i)=><use href="#pine" key={i} transform={'translate('+i*21+' '+(55+84*Math.sin(i/22))+') scale('+(1+(i*7%11)/10)+')'}/>)}</g>
+        <path fill="#092c27" d="M0 198Q735 174 1440 198V390H0Z"/>
+        <path stroke="#ffda89" opacity=".55" strokeWidth="3" d="M980 202h160m-197 9h123m-51 13h156m-161 12h71m-30 17h57m-38 24h18M200 232h96m22 8h41m310 -16h70"/>
+      </svg>
+      <div ref={pool} className="star-pool" aria-hidden="true"/>
+      <div className="letter">
+        <small>06 / Contact</small>
+        <h2>You've reached the last page.<br/><em>Let's write the next one together.</em></h2>
+        {['prathampetwal100@gmail.com','+919634496058'].map((value,i)=>
+          <div className="address" key={value}>
+            <a href={(i?'tel:':'mailto:')+value}>{i?'+91 9634496058':value}</a>
+            <button aria-label={copiedItem===value?'Copied':i?'Copy phone':'Copy email'} onClick={()=>handleCopy(value,value)}>
+              {copiedItem===value?<Check size={17}/>:<Copy size={17}/>}
+            </button>
+          </div>)}
+        <nav aria-label="Social links">{SOCIAL_LINKS.map(s=><a key={s.name} target="_blank" rel="noopener noreferrer" href={s.href}>{s.icon}{s.name}<ArrowUpRight size={13}/></a>)}</nav>
+        <LocalTime/>
       </div>
-    </section>
-  );
+      <svg className="desk-light" viewBox="0 0 380 370" aria-hidden="true">
+        <defs><linearGradient id="brass"><stop stopColor="#89542c"/><stop offset=".45" stopColor="#ffe193"/><stop offset="1" stopColor="#a06229"/></linearGradient>
+        <linearGradient id="beam" x2="0" y2="1"><stop stopColor="#ffe896" stopOpacity=".9"/><stop offset="1" stopColor="#ffbf50" stopOpacity="0"/></linearGradient></defs>
+        <path fill="url(#beam)" d="M85 102L-65 346H198L167 141Z"/>
+        <g stroke="#091f1c" strokeWidth="5" fill="url(#brass)" strokeLinejoin="round">
+          <path d="M225 326l78 -169 -132 -111 -9 11 123 109 -76 157z"/>
+          <path d="M199 321l74 -152 -115 -101 -8 8 107 98 -73 147z"/>
+          <circle cx="279" cy="163" r="19"/><circle cx="279" cy="163" r="7" fill="#1c463a"/>
+          <path d="M130 83l31 -41 24 18 -29 36Z"/>
+          <circle cx="122" cy="116" r="25" fill="#fff7bf" className="filament"/>
+          <path fill="#275846" d="M63 92Q134 14 171 87L175 151Z"/>
+          <path d="M62 85l119 59 -6 12 -119 -59zM125 343q7 -30 87 -30t88 30Z"/>
+          <rect x="114" y="341" width="194" height="14" rx="6" fill="#24483c"/>
+          <path d="M-150 355H440v17h-590z"/>
+          <path fill="#aa5439" d="M-15 323H95v30H-15z"/><path fill="#fff2c7" d="M-8 329H90v17H-8z"/>
+          <path fill="#edbc66" d="M0 297h79v24H0z"/>
+        </g>
+      </svg>
+    </div>
+  </section>;
 };
-
 export default Contact;

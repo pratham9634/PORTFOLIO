@@ -1,0 +1,43 @@
+﻿.evening{height:182svh;min-height:1100px;--amber:0;--night:0;background:#f6efdc}
+.dusk{height:100svh;min-height:650px;position:sticky;top:0;isolation:isolate;overflow:hidden;display:flex;align-items:center;padding:5vh 9vw 0;background:linear-gradient(#f6efdc,#ffe3a0)}
+.dusk:before,.dusk:after,.constellations,.star-pool{position:absolute;inset:0;content:'';pointer-events:none}
+.dusk:before{background:linear-gradient(#e18a61,#ffc28a 53%,#ffc16b);opacity:var(--amber);z-index:-5}
+.dusk:after{background:linear-gradient(#061f1e,#124739 52%,#ca925c);opacity:var(--night);z-index:-4}
+.sun-disc{position:absolute;right:14%;top:10%;width:17vw;aspect-ratio:1;border-radius:50%;background:#fff4ba;box-shadow:0 0 65px 24px #ffdf8499;z-index:-3}
+.constellations{opacity:0;color:#ffeda5;z-index:-2}
+.constellations span{position:absolute;text-shadow:0 0 9px #ffe28f}
+.valley{position:absolute;bottom:0;left:0;width:100%;height:51%;z-index:-1}
+.star-pool i{position:absolute;width:115px;height:34px;border:1px solid #ffe09e;border-radius:100%;margin:-17px -57px;box-shadow:0 0 6px #ffcb7744,inset 0 0 6px #ffdb82aa}
+.star-pool i:after{content:'✧';position:absolute;left:48%;color:#fff2ac}
+.desk-light{width:min(31vw,51svh);position:absolute;bottom:10%;right:6%;overflow:visible;pointer-events:none}
+.filament{filter:drop-shadow(0 0 18px #ffda5b) drop-shadow(0 0 38px #ffcb5c)}
+.letter{width:min(55vw,680px);position:relative;padding:clamp(34px,4vw,64px);rotate:-2deg;background:repeating-linear-gradient(#fff9e9 0 31px,#ebe4d2 31px 32px);box-shadow:1px 3px 3px #39281533,3px 20px 35px #211a1229;color:#1a4035;user-select:text}
+.letter:before{content:'';position:absolute;background:#d3ac60aa;width:29%;height:36px;left:35%;top:-18px;rotate:5deg}
+.letter small{font:500 11px var(--font-mono);letter-spacing:.06em;text-transform:uppercase}
+.letter h2{font:700 clamp(32px,3.45vw,56px)/1.15 var(--font-hand);margin:22px 0 28px}
+.letter em{color:#a04425}
+.address,.letter nav,.letter nav a{display:flex;align-items:center;gap:12px}
+.address{font-size:clamp(15px,1.5vw,23px);font-weight:600}
+.address button{padding:9px}
+.letter nav{flex-wrap:wrap;padding:18px 0;margin:16px 0;border-block:1px dashed #8f846a;gap:13px 20px}
+.letter nav a{font-size:14px;gap:4px}
+.letter a:hover{text-decoration:underline}
+#footer{background:#092c27;border:0}
+
+@media(max-width:760px){
+ .dusk{padding:106px 6vw 0;align-items:flex-start}
+ .letter{width:100%;padding:24px 18px;rotate:-1deg}
+ .letter h2{font-size:clamp(26px,7vw,36px);margin:12px 0}
+ .letter small{font-size:9px}
+ .letter nav{gap:10px 14px;padding:12px 0;margin:8px 0}
+ .letter nav a{font-size:12px}
+ .address{font-size:clamp(12px,3.6vw,17px);gap:4px}
+ .desk-light{width:min(45vw,24svh);bottom:4%;right:4%}
+ .sun-disc{width:24vw;right:6%;top:42%}
+}
+@media(max-height:650px){.dusk{top:calc(100svh - 650px)}}
+@media(prefers-reduced-motion:reduce){.evening{height:auto;min-height:0}.dusk{position:relative;top:0}}
+
+.after-dark .signature{color:#fff9ec;text-shadow:none}
+.after-dark .signature strong{background:#fff9ec;color:#142e28}
+@media(max-width:760px){.valley{width:195%;left:-48%}}

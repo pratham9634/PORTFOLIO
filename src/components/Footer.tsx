@@ -1,10 +1,11 @@
 "use client";
 
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { lightMode } from '../hooks/useSmoothScroll';
+
 import React, { useEffect, useRef } from "react";
 
-gsap.registerPlugin(ScrollTrigger);
+
 
 interface CrowdCanvasProps {
   src?: string;
@@ -59,7 +60,7 @@ const CrowdCanvas: React.FC<CrowdCanvasProps> = ({
       const currentWidth = peep.width * peepScale;
       const currentHeight = peep.height * peepScale;
 
-      const offsetY = 10 - 130 * depth;
+      const offsetY = 28 - 27 * depth;
       const startY = stage.height - currentHeight + offsetY;
 
       let startX: number;
@@ -171,7 +172,15 @@ const CrowdCanvas: React.FC<CrowdCanvasProps> = ({
     const img = document.createElement("img");
     img.crossOrigin = "anonymous";
     img.onload = init;
-    img.src = config.src;
+    img.decoding='async';
+    const preload=new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting)return;
+      preload.disconnect();
+      img.src=config.src;
+      img.decode().catch(()=>{});
+    },{rootMargin:'900px 0px'});
+    preload.observe(canvas);
+    const dpr=Math.min(window.devicePixelRatio||1,lightMode?1:1.5);
 
     const stage = {
       width: 0,
@@ -206,11 +215,12 @@ const CrowdCanvas: React.FC<CrowdCanvasProps> = ({
     }
 
     function resize() {
-      if (!canvas) return;
+      if (!canvas || !allPeeps.length) return;
+      if(stage.width===canvas.clientWidth && stage.height===canvas.clientHeight)return;
       stage.width = canvas.clientWidth;
       stage.height = canvas.clientHeight;
-      canvas.width = stage.width * (window.devicePixelRatio || 1);
-      canvas.height = stage.height * (window.devicePixelRatio || 1);
+      canvas.width = stage.width * dpr;
+      canvas.height = stage.height * dpr;
 
       crowd.forEach((peep) => {
         if (peep.walk) peep.walk.kill();
@@ -221,10 +231,12 @@ const CrowdCanvas: React.FC<CrowdCanvasProps> = ({
       availablePeeps.push(...allPeeps);
 
       initCrowd();
+      syncCrowd();
     }
 
     function initCrowd() {
-      while (availablePeeps.length) {
+      const count=Math.min(allPeeps.length,Math.ceil(stage.width/(lightMode?34:23)));
+      while (crowd.length<count) {
         addPeepToCrowd().walk.progress(Math.random());
       }
     }
@@ -254,7 +266,7 @@ const CrowdCanvas: React.FC<CrowdCanvasProps> = ({
       if (!ctx || !canvas) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.save();
-      ctx.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
+      ctx.scale(dpr,dpr);
 
       crowd.forEach((peep) => {
         peep.render(ctx);
@@ -263,16 +275,37 @@ const CrowdCanvas: React.FC<CrowdCanvasProps> = ({
       ctx.restore();
     }
 
+    const quiet = matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = false;
+    function syncCrowd(){
+      const play = visible && !quiet.matches && !lightMode && !document.hidden;
+      gsap.ticker.remove(render);
+      crowd.forEach(peep=>peep.walk?.paused(!play));
+      if(play) gsap.ticker.add(render);
+      else if(visible || allPeeps.length) render();
+    }
+    const observer = new IntersectionObserver(([entry])=>{
+      visible=entry.isIntersecting;
+      syncCrowd();
+    });
+    observer.observe(canvas);
+    quiet.addEventListener('change',syncCrowd);
     function init() {
       createPeeps();
       resize();
-      gsap.ticker.add(render);
     }
 
-    window.addEventListener("resize", resize);
+    const sizeObserver=new ResizeObserver(resize);
+    sizeObserver.observe(canvas);
+    document.addEventListener('visibilitychange',syncCrowd);
 
     return () => {
-      window.removeEventListener("resize", resize);
+      observer.disconnect();
+      img.onload=null;
+      quiet.removeEventListener('change',syncCrowd);
+      sizeObserver.disconnect();
+      preload.disconnect();
+      document.removeEventListener('visibilitychange',syncCrowd);
       gsap.ticker.remove(render);
       crowd.forEach((peep) => {
         if (peep.walk) peep.walk.kill();
@@ -289,177 +322,36 @@ const CrowdCanvas: React.FC<CrowdCanvasProps> = ({
 };
 
 export const Footer: React.FC = () => {
-  const sectionRef = useRef<HTMLElement>(null);
-  const line0Ref = useRef<HTMLDivElement>(null);
-  const line1Ref = useRef<HTMLDivElement>(null);
-  const line2Ref = useRef<HTMLDivElement>(null);
-  const noteRef = useRef<HTMLDivElement>(null);
+  const section=useRef<HTMLElement>(null);
+  useEffect(()=>{
+    const footer=section.current!;
+    const observer=new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting)return;
+      observer.disconnect();
+      footer.classList.add('signed');
+    },{threshold:.12});
+    observer.observe(footer);
+    return ()=>observer.disconnect();
+  },[]);
 
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: "top 85%",
-          end: "bottom bottom",
-          scrub: 1,
-          invalidateOnRefresh: true,
-        },
-      });
-
-      if (line0Ref.current) {
-        tl.fromTo(
-          line0Ref.current,
-          {
-            x: () => -Math.min(window.innerWidth * 0.6, 350),
-            rotate: -14,
-            opacity: 0,
-            scale: 0.4,
-          },
-          {
-            x: 0,
-            rotate: 0,
-            opacity: 1,
-            scale: 1,
-            ease: "power2.out",
-          },
-          0
-        );
-      }
-
-      if (line1Ref.current) {
-        tl.fromTo(
-          line1Ref.current,
-          {
-            x: 0,
-            y: 0,
-            rotate: 14,
-            opacity: 0,
-            scale: 0.4,
-          },
-          {
-            x: 0,
-            y: 0,
-            rotate: 0,
-            opacity: 1,
-            scale: 1,
-            ease: "power2.out",
-          },
-          0.08
-        );
-      }
-
-      if (line2Ref.current) {
-        tl.fromTo(
-          line2Ref.current,
-          {
-            x: () => Math.min(window.innerWidth * 0.6, 350),
-            rotate: -10,
-            opacity: 0,
-            scale: 0.4,
-          },
-          {
-            x: 0,
-            rotate: 0,
-            opacity: 1,
-            scale: 1,
-            ease: "power2.out",
-          },
-          0.16
-        );
-      }
-
-      if (noteRef.current) {
-        tl.fromTo(
-          noteRef.current,
-          {
-            y: 30,
-            opacity: 0,
-            scale: 0.6,
-          },
-          {
-            y: 0,
-            opacity: 1,
-            scale: 1,
-            ease: "power2.out",
-          },
-          0.24
-        );
-      }
-    }, section);
-
-    // Refresh ScrollTrigger to ensure correct offsets after layout renders
-    const refreshTimer = setTimeout(() => {
-      ScrollTrigger.refresh();
-    }, 400);
-
-    return () => {
-      clearTimeout(refreshTimer);
-      ctx.revert();
-    };
-  }, []);
-
-  return (
-    <footer
-      id="footer"
-      ref={sectionRef}
-      className="relative min-h-screen w-full flex flex-col justify-center items-center overflow-hidden z-10 select-none px-4 sm:px-8 md:px-12 border-t border-[#1c1917]/15"
-      style={{ fontFamily: "var(--font-heading)" }}
-    >
-      <div className="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-hidden">
-        <img
-          src="/images/page.webp"
-          alt=""
-          aria-hidden="true"
-          className="w-full h-full object-cover select-none pointer-events-none"
-        />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(235,225,210,0.35)_100%)] pointer-events-none" />
-      </div>
-
-      <div className="relative z-10 w-full max-w-6xl mx-auto text-center flex flex-col items-center justify-center -translate-y-8 sm:-translate-y-12 overflow-visible pointer-events-none">
-        <h2
-          className="flex flex-col items-center justify-center text-[54px] sm:text-[88px] md:text-[120px] lg:text-[144px] leading-[0.94] tracking-normal font-bold text-[#1c1917]"
-          style={{
-            fontFamily: "var(--font-sketch)",
-          }}
-        >
-          <div
-            ref={line0Ref}
-            className="inline-block whitespace-nowrap overflow-visible leading-[0.94] my-0.5 sm:my-1 will-change-transform"
-          >
-            Thanks
-          </div>
-
-          <div
-            ref={line1Ref}
-            className="inline-block whitespace-nowrap overflow-visible leading-[0.94] my-0.5 sm:my-1 will-change-transform"
-          >
-            for
-          </div>
-
-          <div
-            ref={line2Ref}
-            className="inline-block whitespace-nowrap overflow-visible leading-[0.94] my-0.5 sm:my-1 will-change-transform"
-          >
-            visiting.
-          </div>
-        </h2>
-
-        <div
-          ref={noteRef}
-          className="mt-4 sm:mt-6 text-[#6b4c30]/90 text-sm sm:text-base md:text-lg font-semibold tracking-wider will-change-transform"
-          style={{ fontFamily: "var(--font-kalam)" }}
-        >
-          ✦ Crafted with care by Pratham Petwal · 2026
-        </div>
-      </div>
-
-      <CrowdCanvas src="/images/peeps/all-peeps.png" rows={15} cols={7} zoom={0.34} />
-    </footer>
-  );
+  return <footer id="footer" ref={section}>
+    <div className="sign-off">
+      <h2 aria-label="Thanks for visiting.">
+        <span className="final-type" aria-hidden="true">
+          {Array.from('Thanks').map((letter,i)=>
+            <span key={i} style={{animationDelay:i*65+'ms'}}>{letter}</span>)}
+        </span>
+        <span className="final-script" aria-hidden="true">for visiting.
+          <svg viewBox="0 0 400 42" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round">
+            <path pathLength="1" d="M8 27 Q130 0 380 11 Q397 12 377 14 Q211 17 112 34"/>
+          </svg>
+        </span>
+      </h2>
+      <div className="credits">Crafted by Pratham Petwal · 2026</div>
+      <a href="#hero">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+    <CrowdCanvas src="/images/peeps/crowd.webp" rows={15} cols={7} zoom={0.68}/>
+  </footer>;
 };
 
 export { CrowdCanvas, Footer as Skiper39 };
