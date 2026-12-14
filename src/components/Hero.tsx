@@ -4,6 +4,9 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpLeft, ArrowUpRight, BookOpen, 
 import { CATEGORY_PROJECTS } from '../data/projectsData';
 import { MagnifiedSheetModal } from './showcase/MagnifiedSheetModal';
 import './studio.css';
+import './blueprint.css';
+import { inspectDrawing } from './blueprint';
+import { Handoff } from './Handoff';
 
 import { lightMode } from '../hooks/useSmoothScroll';
 
@@ -63,12 +66,15 @@ export function Hero() {
   const [journal,setJournal]=useState(false);
   const touch=useRef<[number,number]>();
   const work=position>0;
+  useEffect(()=>{
+    if(!work)return inspectDrawing(stage.current!);
+  },[work]);
   const index=Math.max(position-1,0);
   const item=cases[index];
 
   const go=useCallback((to:number)=>{
     if(!root.current || !stage.current) return;
-    const range=root.current.offsetHeight-stage.current.offsetHeight;
+    const range=stage.current.offsetHeight*2.1;
     const target=to===0?0:range*(to-.5)/cases.length;
     const lenis=(window as unknown as {portfolioScroll?:Lenis}).portfolioScroll;
     const reduce=lightMode || matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -84,13 +90,13 @@ export function Hero() {
     let range=1, bottom=0, current=-1;
     const sync=()=>{
       const y=Math.max(0,window.scrollY);
-      const next=y<Math.min(50,range*.09)?0:Math.min(3,1+Math.floor(y*3/range));
+      const next=y<range*.105?0:Math.min(3,1+Math.floor(y*3/range));
       if(next!==current){current=next;setPosition(next)}
-      document.documentElement.classList.toggle('in-studio',y<bottom);
+      if(!section.classList.contains('connected'))document.documentElement.classList.toggle('in-studio',y<bottom);
     };
     const resize=()=>{
-      bottom=section.offsetHeight-75;
-      range=Math.max(1,section.offsetHeight-scene.offsetHeight);
+      bottom=scene.offsetHeight*(section.classList.contains("connected")?1.94:2.26);
+      range=Math.max(1,scene.offsetHeight*2.1);
       const width=scene.clientWidth,height=scene.clientHeight;
       const mobile=width<=1100 && width<=height;
       const figure=mobile?Math.min(width*1.05,(height*.88-width*.30-83)/1.33):Math.min(width*.49,height*.70);
@@ -114,7 +120,7 @@ export function Hero() {
   useEffect(()=>{
     const key=(e:KeyboardEvent)=>{
       const target=e.target as Element;
-      if(journal || e.metaKey || e.altKey || e.ctrlKey || e.repeat ||
+      if(journal || root.current?.classList.contains("closing") || e.metaKey || e.altKey || e.ctrlKey || e.repeat ||
         target.closest('input,textarea,select,[contenteditable=true],dialog,header') ||
         (e.key===' ' && target.closest('a,button')) ||
         document.querySelector('dialog[open], .glass-bar [aria-expanded=true]') ||
@@ -135,7 +141,7 @@ export function Hero() {
     <div ref={stage} className="studio-stage" data-work={work}
       onTouchStart={e=>{touch.current=[e.touches[0].clientX,e.touches[0].clientY]}}
       onTouchEnd={e=>{
-        if(!touch.current || journal) return;
+        if(!touch.current || journal || root.current?.classList.contains("closing")) return;
         const finger=e.changedTouches[0];
         const dx=finger.clientX-touch.current[0],dy=finger.clientY-touch.current[1];
         if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.4) {
@@ -143,22 +149,40 @@ export function Hero() {
         }
         touch.current=undefined;
       }}>
+      <svg className="drawing-sheet" viewBox="0 0 1366 820" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none">
+        <g stroke="currentColor" strokeWidth="1.2">
+          <path className="guide-lines pencil-axes" d="M60 508h1246M702 18v800M176 755L1112 60M1040 100L312 776" strokeDasharray="18 7 2 7"/>
+          <circle className="compass-line" cx="702" cy="508" r="415" pathLength="1"/>
+          <circle className="guide-lines" cx="702" cy="508" r="422" strokeDasharray="1 6"/>
+          <ellipse className="compass-line" cx="702" cy="508" rx="682" ry="208" transform="rotate(-14 702 508)" pathLength="1"/>
+        </g>
+        <g className="guide-points" fill="#bf4d23">
+          <circle cx="287" cy="508" r="6"/><circle cx="1117" cy="508" r="6"/><circle cx="315" cy="651" r="6"/>
+        </g>
+        <g className="compass-arm" stroke="currentColor" strokeWidth="1.5">
+          <path d="M702 508H1149M1117 492v32M1107 500v16M1127 500v16"/>
+          <circle cx="1117" cy="508" r="12" fill="#faeed6"/>
+          <circle cx="1117" cy="508" r="4" fill="#ad4720" stroke="none"/>
+        </g>
+      </svg>
       <div className="studio-intro" aria-hidden={work}>
         <h1 aria-label="Pratham Petwal">
           <svg viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true">
-            <defs><linearGradient id="studio-type" x2="0" y2="1">
-              <stop stopColor="#fffdf4"/><stop offset="1" stopColor="#e7e1cd" stopOpacity=".48"/>
-            </linearGradient></defs>
-            <text x="4" y="224" textLength="1432" lengthAdjust="spacingAndGlyphs" fill="url(#studio-type)">PRATHAM</text>
+            <text x="4" y="224" textLength="1432" lengthAdjust="spacingAndGlyphs" fill="#372721">PRATHAM</text>
           </svg>
           <em>Petwal</em>
         </h1>
         <Pass/>
         <div className="studio-profile">
           <div className="studio-status"><i/> Open to work</div>
-          <h2>Full-stack developer<br/>&amp; AI engineer.</h2>
+          <h2>Full-stack engineer<br/>building AI products.</h2>
           <button onClick={()=>go(1)}>Explore work <ArrowUpRight size={19}/></button>
         </div>
+        <button className="proof-note" onClick={()=>window.dispatchEvent(new Event('recruiter'))}>
+          <small>ARGenie · Applied AI</small>
+          <strong>10,000+ pages</strong>
+          <span>Japanese &amp; English document search ↗</span>
+        </button>
         <div className="studio-social">
           <a href="https://www.linkedin.com/in/prathampetwal" target="_blank" rel="noreferrer">LinkedIn ↗</a>
           <a href="mailto:prathampetwal100@gmail.com">Email ↗</a>
@@ -166,13 +190,31 @@ export function Hero() {
         <button className="dive-hint" onClick={()=>go(1)}>Scroll into the work <ArrowDown size={16}/></button>
       </div>
       <div className="camera-rig">
-        <img className="engineer" src={portrait} fetchPriority="high" alt="Pratham holding an open laptop"/>
+        <img className="ink-portrait" src="/images/engineer-ink.webp" fetchPriority="high" alt="Pen and ink drawing of Pratham holding an open laptop"/>
+        <svg className="draft-marks" viewBox="0 0 1024 1536" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
+          <path d="M304 149h407M350 118v251M672 118v248M510 43v399M312 245h396" strokeDasharray="16 6 3 6"/>
+          <path d="M310 146v289m-12-286h79m-79 283h117M305 158l5-9 5 9m-10 265 5 9 5-9M62 573v553M42 588h160M42 1116h228M56 598l6-10 6 10m-12 508 6 10 6-10M830 1117h174M961 721v421M780 728h210M954 740l7-12 7 12m-14 365 7 12 7-12"/>
+          <path d="M244 745l26-26m-13 33 32-32m456 315 39-39m-22 43 20-20M351 239v13m315-13v13"/>
+        </svg>
+        <div className="photo-stage"><img className="engineer" src={portrait} alt=""/></div>
+        <button id="portrait-inspector" type="button" className="inspect-zone" aria-label="Inspect portrait" disabled={work}/>
+        <button type="button" className="inspect-hint" tabIndex={-1} disabled={work} onClick={()=>document.getElementById('portrait-inspector')?.click()}><span>Hover</span><span>Tap</span> to inspect</button>
+        <div className="inspection" aria-hidden="true">
+          <div className="lens-window">
+            <div className="lens-source">
+              <img src={portrait} alt=""/>
+              <div className="lens-display"><div className="screen-home"><span>hello, <em>world!</em><i/></span></div></div>
+            </div>
+          </div>
+          <div className="lens-rim"><i/><b/></div>
+        </div>
         <img className="hardware" src={portrait} alt=""/>
         <button className="studio-screen" onClick={next} aria-label={work?'Show next project':'Enter laptop showcase'}>
-          <div className="screen-home"><CodeXml/> <span>pratham<span>.dev</span><i/></span></div>
+          <div className="screen-home"><span>hello, <em>world!</em><i/></span></div>
           {work && <div className="screen-content" key={index}><Screen index={index}/></div>}
         </button>
       </div>
+      <Handoff stage={stage}/>
       <div className="case-controls" aria-hidden={!work}>
         <button className="back-studio" onClick={()=>go(0)}><ArrowUpLeft size={17}/> My studio</button>
         <div className="case-info" key={index} aria-live="polite">

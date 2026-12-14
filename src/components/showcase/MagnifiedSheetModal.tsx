@@ -1,6 +1,8 @@
+import {GuideBadge} from '../Engineer';
+import { ProjectLab, hasLab } from './ProjectLab';
 import { lightMode } from '../../hooks/useSmoothScroll';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, ScanLine, X, Play, Pause } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Link2, Check, BookOpen, ScanLine, X, Play, Pause } from 'lucide-react';
 import type { ProjectVolume } from '../../data/projectsData';
 import { flows } from '../../data/projectFlows';
 import { ProjectArt } from './ProjectArt';
@@ -78,9 +80,19 @@ function Blueprint({project,step,select,playing,toggle}:{
 export function MagnifiedSheetModal({project,onClose}:Props) {
   const dialog=useRef<HTMLDialogElement>(null);
   const book=useRef<HTMLDivElement>(null);
+  const [copied,setCopied]=useState(false);
+  async function copyProject(){
+    const url=new URL(location.href);
+    url.searchParams.set('view','recruiter');
+    url.searchParams.set('project',project.id);
+    url.hash='';
+    try{await navigator.clipboard.writeText(url.href);setCopied(true)}
+    catch{window.prompt('Copy project link',url.href)}
+  }
   const [chapter,setChapter]=useState(0);
   const [step,setStep]=useState(0);
   const [xray,setXray]=useState(false);
+  const [lab,setLab]=useState(false);
   const [playing,setPlaying]=useState(false);
   useEffect(()=>{
     if(!playing) return;
@@ -208,7 +220,7 @@ export function MagnifiedSheetModal({project,onClose}:Props) {
   return <dialog className="journal-dialog" ref={dialog} role="dialog" aria-label={project.title+' project journal'}
     onCancel={e=>{e.preventDefault();onClose()}} onClick={e=>{if(e.target===e.currentTarget) onClose()}}
     onKeyDown={e=>{
-      if(e.altKey || e.metaKey || e.ctrlKey || drag.current) return;
+      if(lab || e.altKey || e.metaKey || e.ctrlKey || drag.current) return;
       if(e.key==='ArrowLeft' || e.key==='ArrowRight') {
         e.preventDefault();
         turn(current+(e.key==='ArrowRight'?1:-1));
@@ -216,13 +228,16 @@ export function MagnifiedSheetModal({project,onClose}:Props) {
     }}>
     <div className="reader" data-xray={xray} data-lenis-prevent="">
       <div className="reader-bar">
-        <strong>{project.title}</strong>
+        <strong>{xray&&!lab&&<GuideBadge kit="goggles"/>}{project.title}</strong>
+        <button className="copy-journal" aria-label={copied?'Link copied':'Copy project link'} onClick={copyProject}>{copied?<Check size={17}/>:<Link2 size={17}/>}</button>
         <div className="reader-mode">
-          <button aria-pressed={!xray} onClick={()=>{setPlaying(false);setXray(false)}}><BookOpen size={16}/> Product</button>
-          <button aria-pressed={xray} onClick={()=>{if(!xray) inspect(0)}}><ScanLine size={17}/> Engineering X-ray</button>
+          <button aria-pressed={!lab&&!xray} onClick={()=>{setLab(false);setPlaying(false);setXray(false)}}><BookOpen size={16}/> Product</button>
+          <button aria-pressed={!lab&&xray} onClick={()=>{setLab(false);if(!xray) inspect(0)}}><ScanLine size={17}/> Engineering X-ray</button>
+          {hasLab(project.id)&&<button aria-pressed={lab} onClick={()=>{cancelTurn();setPlaying(false);setLab(true)}}>Try it</button>}
         </div>
         <button aria-label="Close journal" onClick={onClose}><X size={22}/></button>
       </div>
+      {lab?<ProjectLab id={project.id}/>:<>
       <div className="journal-book" ref={book} onWheel={scroll} onPointerDown={start}
         onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}>
         {xray?<Blueprint project={project} step={step} select={selectStep} playing={playing}
@@ -239,6 +254,7 @@ export function MagnifiedSheetModal({project,onClose}:Props) {
         <button aria-label="Next page" disabled={current===3} onClick={()=>turn(current+1)}><ArrowRight size={19}/></button>
       </div>
       <p className="reader-hint" aria-live="polite">{xray?'Select a step to trace the flow':'Drag to turn · Scroll or use ← →'} &nbsp; / &nbsp; {number(current)} of 04</p>
+      </>}
     </div>
   </dialog>;
 }

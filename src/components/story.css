@@ -1,0 +1,25 @@
+﻿.story{
+  position:relative;display:grid;place-items:center;height:clamp(246px,37svh,365px);
+  pointer-events:none;isolation:isolate;background:#f7f4ee;overflow:visible;z-index:2
+}
+.story-art{width:min(94vw,480px);aspect-ratio:2/1;position:relative}
+.story-art svg{width:100%;height:100%;overflow:visible}
+.story-bind{background:linear-gradient(#fbf8f1,#f7f4ee)}
+.story-takeoff{background:radial-gradient(#89683025 .8px,transparent 1px) 0 0/18px 18px,#f7f4ee}
+.story .craft{filter:drop-shadow(1px 4px 2px #1e182224)}
+.story-bind{height:48svh}
+.relay{display:flex;align-items:center;justify-content:center;gap:5%;height:100%}
+.relay img{opacity:0;width:20%;padding:4%;background:#fffaf1;aspect-ratio:1;border:1px solid #d5baa5;
+  border-radius:22%;box-shadow:1px 9px 14px #67432826}
+.skill-fan{position:relative}
+#skills.assembling,#projects.binding{z-index:12;overflow:visible}
+#skills.assembling .skill-leaf,#projects.binding .work-wire{transition:none;will-change:transform;pointer-events:none}
+#skills.assembling .skill-fan{z-index:3}
+#skills.assembling .chapter,#projects.binding .archive-head,#projects.binding .archive-tabs{pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.light-motion) .story+:is(#skills,#projects,#timeline,#achievements):before{display:none}
+  html:not(.light-motion) #skills:before{display:none}
+}
+.light-motion .story{display:none}
+@media(prefers-reduced-motion:reduce){.story{display:none}}
+

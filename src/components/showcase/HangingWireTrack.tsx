@@ -31,7 +31,7 @@ export function HangingWireTrack({projects,onSelectProject}:Props) {
   }
   return <div className="work-wire">
     <div className="work-track" ref={track}>
-      {projects.map((project,i)=><button key={project.id} className="work-sheet"
+      {projects.map((project,i)=><button key={project.id} className="work-sheet" data-project={project.id}
         aria-label={'Open '+project.title+' journal'} onClick={()=>onSelectProject(project)}>
         <BinderClip className="wire-clip"/>
         <span className="journal-label">Vol. 0{i+1} <span>{project.category==='upcoming'?'In progress':project.categoryLabel}</span></span>

@@ -5,33 +5,32 @@
   background:var(--edge);border-radius:0 0 55% 45% / 0 0 100% 80%;
   pointer-events:none;box-shadow:0 2px 0 #fff3,0 8px 14px -9px #21180152;
 }
-#about {--edge:#efe5cd}
-#skills {--edge:linear-gradient(105deg,#cec5b0,#d9d0bb 44%,#cdc4af)}
-#projects {--edge:radial-gradient(ellipse at 58% 100%,#446a58,transparent 74%),#142e28;border-block:none}
-#timeline {--edge:#f7f2e7}
+#about {--edge:#eae3d7}
+#skills {--edge:#f7f4ee}
+#projects {--edge:#fbf8f1;border-block:none}
+#timeline {--edge:#f7f4ee}
 #skills::before,#timeline::before{border-radius:0 0 35% 65% / 0 0 88% 100%}
-#contact {background:#f6efdc}
-section.resting *,section.resting *::after,.studio-intro[aria-hidden=true] .pass-cord,
+/* A modal can be opened by a direct link while its parent is offscreen. */
+section.resting:not(:has(dialog[open])) *,section.resting:not(:has(dialog[open])) *::after,.studio-intro[aria-hidden=true] .pass-cord,
 .studio-stage[data-work=true] .screen-home i{animation-play-state:paused!important}
 .light-motion .evening{min-height:0;height:auto}
 .light-motion .dusk{top:0;position:relative}
 .light-motion main *,.light-motion main *::after,.light-motion main *::before{animation:none!important;transition:none!important}
 #footer {
   min-height:max(100svh,550px);display:grid;place-items:center;position:relative;isolation:isolate;
-  background:radial-gradient(ellipse at 50% 58%,#204b3c,transparent 64%),#092c27;
   color:#fff6dd;text-align:center;overflow:hidden;
 }
 #footer canvas{height:clamp(195px,33svh,310px)}
 .sign-off{width:100%;padding:68px 0 clamp(150px,25svh,240px)}
 .final-type{display:flex;justify-content:center;line-height:.92;letter-spacing:-.036em;padding-right:.036em;
   font-family:var(--font-heading);font-size:min(13vw,20svh,222px);font-weight:800;text-transform:uppercase}
-.final-script{font:700 min(13vw,15svh,155px)/.91 var(--font-hand);color:#ffcb73;position:relative;display:inline-block;rotate:-6deg;margin-top:-.12em;text-shadow:0 4px #12352c}
+.final-script{font:700 min(13vw,15svh,155px)/.91 var(--font-hand);color:#ffcb73;position:relative;display:inline-block;rotate:-6deg;margin-top:-.12em;text-shadow:0 4px #1a2335}
 .final-script svg{position:absolute;top:92%;left:3%;width:100%;overflow:visible}
 .final-script::before,.final-script::after{content:"✧";font:400 .52em var(--font-hand);position:absolute;top:32%;left:-23%}
 .final-script::after{content:"✦";left:112%;top:8%;font-size:.33em}
 .credits{margin-top:clamp(42px,8svh,98px);font:500 clamp(10px,1vw,13px) var(--font-mono);text-transform:uppercase;letter-spacing:.12em}
 .sign-off a{display:inline-flex;align-items:center;gap:10px;margin-top:16px;padding:9px 18px;border:1px solid #ffefbd66;border-radius:32px;font:600 14px var(--font-sans);min-height:44px}
-.sign-off a:hover,.sign-off a:focus-visible{background:#ffcb73;color:#173d33}
+.sign-off a:hover,.sign-off a:focus-visible{background:#ffcb73;color:#192333}
 @media(prefers-reduced-motion:no-preference){
  html:not(.light-motion) #footer:not(.signed) .sign-off{visibility:hidden}
  .signed .final-type span{animation:letter-lift .76s cubic-bezier(.17,.85,.24,1.12) backwards}
@@ -68,18 +67,8 @@ section.resting *,section.resting *::after,.studio-intro[aria-hidden=true] .pass
 }
 
 @media(max-width:760px) and (max-height:680px){
- .dusk{min-height:100svh;top:0;padding-top:89px}
- .letter{padding:18px 14px}
- .letter h2{font-size:clamp(21px,6vw,27px);line-height:1.02;margin:8px 0}
- .letter nav{gap:8px 12px;margin:4px 0;padding:8px 0}
- .letter nav a{font-size:11px}
- .desk-light{width:20svh;bottom:2%}
 }
 @media(max-height:540px) and (orientation:landscape){
- main .journal-header{top:7px;inset-inline:4vw;font-size:12px}
- main .signature span{display:none}
- main .signature strong{height:38px;width:38px}
- main .glass-bar{height:42px;width:min(70vw,292px);padding:3px}
  .studio .back-studio{top:61px;font-size:12px}
  .studio .case-copy{top:max(91px,24%);width:20%}
  .studio .case-ticket{top:max(67px,21%)}
@@ -87,12 +76,6 @@ section.resting *,section.resting *::after,.studio-intro[aria-hidden=true] .pass
  .studio .case-copy button{padding:8px;font-size:11px}
  .studio .case-step{bottom:7%}
  .studio .leave-studio{bottom:3%}
- .dusk{top:0;min-height:440px;padding:65px 6vw 0;align-items:flex-start}
- .letter{width:62vw;padding:15px 19px}
- .letter h2{font-size:24px;margin:9px 0}
- .letter nav{gap:6px 11px;margin:6px 0;padding:7px 0}
- .letter nav a{font-size:12px}
- .desk-light{right:3%;width:23vw;bottom:15%}
  .evening{min-height:760px}
 }
 
@@ -106,3 +89,60 @@ section.resting *,section.resting *::after,.studio-intro[aria-hidden=true] .pass
  .studio .back-studio{top:72px}
  .studio .case-copy{top:18%}
 }
+
+
+@media(hover:none){.wall-note.nearby{will-change:transform}}
+/* One continuous paper sunset across the flight, landing and pinboard. */
+#timeline,main .story-land,#achievements{
+  background:radial-gradient(#89683025 .8px,transparent 1px) 0 0/18px 18px,
+    linear-gradient(var(--morning),var(--evening))
+}
+#timeline{--morning:#f7f4ee;--evening:#ffe3c2}
+.story-land{--morning:#ffe3c2;--evening:#ffd4af}
+#achievements{--morning:#ffd4af;--evening:#e18a61}
+.lamp-cone,.lamp-focus{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
+.lamp-cone{width:100px;height:min(42vw,340px);margin-top:max(-21vw,-170px);transform-origin:left center;
+  clip-path:polygon(0 46%,100% 0,100% 100%,0 54%);
+  background:linear-gradient(90deg,#ffe3a375,transparent),radial-gradient(ellipse at left,#ffde8e59,transparent 72%)}
+.lamp-focus{width:clamp(230px,36vw,540px);aspect-ratio:1;translate:-50% -50%;
+  background:radial-gradient(closest-side,#fff9cf73,#ffcc6c42 38%,transparent)}
+.lamp-focus,.lamp-cone{opacity:var(--lamp-fade,1)}
+.letter:hover~.lamp-focus{opacity:calc(.62 * var(--lamp-fade,1))}
+.letter:hover~.lamp-cone{opacity:calc(.66 * var(--lamp-fade,1))}
+
+/* Keep foreground illustrations above the sky without clipping moving cards. */
+#projects,#timeline,#achievements,#about{isolation:isolate}
+.connected+#about:after{z-index:-2}
+.sky-window{position:absolute;inset:0;overflow:clip;pointer-events:none;z-index:-1}
+.studio-stage>.sky-window{z-index:1}
+.daylight{
+  position:absolute;top:0;left:0;width:clamp(84px,min(13vw,21svh),214px);
+  aspect-ratio:1;border-radius:50%;translate:-50% -50%;
+  background:linear-gradient(#fffde2 10%,#ffed9c 65%,#ffcb70);
+  box-shadow:0 0 1px 1px #f5ae4859,0 0 38px 10px #ffc25464,0 0 110px 52px #ffb5503d;
+}
+.nightscape{
+  position:sticky;top:0;height:100dvh;margin-bottom:-100dvh;isolation:isolate;
+  pointer-events:none;overflow:clip;background:linear-gradient(#e18a61,#ffc28a 53%,#ffc16b);
+}
+.midnight,.pines{position:absolute;inset:0}
+.midnight{background:radial-gradient(ellipse at 50% 68%,#372b29,transparent 64%),#080709;z-index:-4}
+.nightscape .sky-window{z-index:-3}
+.pines{background:url(/images/pines.svg) center bottom/100% 82% no-repeat;z-index:-1}
+main .story-send{height:13svh}
+main #footer,main .story-send,main #contact{background:transparent}
+@media(max-width:760px){.pines{background-size:175% 65%}}
+
+.studio-stage>.sky-window{mask-image:linear-gradient(black 68%,#0009 82%,#0002 96%)}
+.pines:after{content:'';position:absolute;inset:auto 0 0;height:5%;background:linear-gradient(transparent,#080709 92%)}
+.lamp-focus{mask-image:radial-gradient(closest-side,black 46%,transparent)}
+
+.sun-rim{
+  position:fixed;pointer-events:none;z-index:16;left:0;top:0;opacity:0;translate:-50% -50%;
+  width:clamp(46px,13vw,72px);aspect-ratio:1;border-radius:50%;
+  background:linear-gradient(150deg,#ffec83b8,#ffbd3873 66%,#ff980d68);
+  border:1.5px solid #efa330bf;box-shadow:inset 2px 3px 6px #fff6bdde,0 0 20px 5px #ffb32c4a;
+}
+.sun-rim:after{content:'';position:absolute;inset:-7px;border-radius:inherit;background:repeating-conic-gradient(#ee961caa 0deg 3deg,transparent 3deg 22.5deg);mask-image:radial-gradient(closest-side,transparent 86%,black 87%)}
+@media(min-width:845px),(prefers-reduced-motion:reduce){.sun-rim{display:none}}
+body:has(dialog[open],[aria-modal=true],.journal-header[data-open=true]) .sun-rim{visibility:hidden}

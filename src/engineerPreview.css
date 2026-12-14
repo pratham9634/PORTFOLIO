@@ -1,0 +1,40 @@
+﻿.study{max-width:1040px;width:92%;margin:auto;padding:20px 0 28px;color:#192333;font-family:var(--font-sans)}
+.study header,.study button,.playback,.gestures{display:flex;align-items:center;gap:10px}
+.study header{font:700 24px var(--font-hand)}
+.study header img{width:36px}
+.study small{font:600 11px var(--font-mono);letter-spacing:.08em;text-transform:uppercase}
+.study header small{margin-left:auto}
+.study h1{text-align:center;font:750 clamp(34px,5.2vw,68px)/1.1 var(--font-heading);letter-spacing:-.05em;margin:18px 0 24px}
+.study em{font:700 1.15em/.9 var(--font-hand);color:#a2573e}
+.artboard{position:relative;background:radial-gradient(#ae926949 .8px,transparent 1px) center/18px 18px,#fffcf5;
+ border:1px solid #d5cbb9;border-radius:21px;box-shadow:0 3px #ebe2d0,0 10px 25px #3727110a;
+ height:clamp(305px,53svh,550px);display:grid;place-items:center;overflow:hidden;container-type:size}
+.artboard small,.flip{position:absolute;top:18px;right:18px}
+.artboard small{top:26px;left:24px;right:auto}
+.study button{justify-content:center;border-radius:999px;padding:0 19px;min-height:44px;font-size:14px;font-weight:650}
+.study .flip{background:#f4eee2;font-size:12px;padding:0 14px;min-height:40px}
+.baseline{position:absolute;width:90%;height:1px;bottom:10%;background:linear-gradient(90deg,transparent,#ad987b 20% 80%,transparent)}
+.actor{position:absolute;bottom:calc(10% - min(5cqh,4.7cqw));width:min(90cqh,86cqw);pointer-events:none}
+.engineer{display:block;width:100%;overflow:visible}
+.gestures{justify-content:center;margin:25px auto 15px;gap:6px}
+.study button:hover{background:#ece3d2}
+.gestures button[aria-pressed=true],.playback button{background:#192333;color:#fffaf1}
+.study button:focus-visible,.study input:focus-visible{outline:3px solid #a2573e;outline-offset:3px}
+.playback{max-width:615px;margin:auto;gap:18px}
+.playback input{width:100%;min-width:0;accent-color:#a2573e;cursor:ew-resize;height:40px}
+.playback small{white-space:nowrap}
+.playback button{width:44px;padding:0;flex:none}
+.playback button:hover{background:#3b4a60}
+.study p{text-align:center;font-size:13px;color:#665d50;margin:12px 0}
+@media(max-width:620px){
+ .study header small{font-size:9px;letter-spacing:0}
+ .study header{font-size:20px;gap:6px}
+ .study header img{width:29px}
+ .study h1{font-size:8.2vw;margin:26px 0 20px}
+ .gestures{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 10px}
+ .study button{font-size:13px}
+ .artboard{height:clamp(300px,50svh,430px)}
+ .study p{font-size:11px}
+ .artboard small{left:14px}
+ .flip{right:12px}
+}

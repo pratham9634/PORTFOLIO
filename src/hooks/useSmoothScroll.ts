@@ -14,7 +14,31 @@ export function useSmoothScroll(){
     const desktop=matchMedia('(hover:hover) and (pointer:fine)');
     const root=document.documentElement;
     root.classList.toggle('light-motion',lightMode);
-    const tick=(seconds:number)=>host.portfolioScroll?.raf(seconds*1000);
+    // Use the existing ticker. Isolated stalls and idle tabs should not downgrade the lens.
+    let previous=0, samples=0, late=0, simple=false, lastY=window.scrollY;
+    const tick=(seconds:number)=>{
+      const controller=host.portfolioScroll;
+      controller?.raf(seconds*1000);
+      const y=window.scrollY;
+      const moved=y!==lastY;
+      lastY=y;
+      if(simple || !moved || document.hidden){
+        previous=0;
+        return;
+      }
+      const now=performance.now();
+      if(previous && now-previous<120){
+        if(now-previous>21)late++;
+        if(++samples===24){
+          if(late>=6){
+            simple=true;
+            root.classList.add('simple-lens');
+          }
+          samples=late=0;
+        }
+      }
+      previous=now;
+    };
     function reset(){
       gsap.ticker.remove(tick);
       host.portfolioScroll?.destroy();
@@ -24,7 +48,7 @@ export function useSmoothScroll(){
       reset();
       if(lightMode || reduced.matches || !desktop.matches)return;
       host.portfolioScroll=new Lenis({
-        lerp:.115, wheelMultiplier:.95, syncTouch:false,
+        lerp:.077, wheelMultiplier:.54, syncTouch:false,
         prevent:node=>node.matches('.lenis-prevent, #journal-index, dialog')
       });
       gsap.ticker.add(tick);
@@ -44,7 +68,7 @@ export function useSmoothScroll(){
       const distance=Math.abs(target.getBoundingClientRect().top);
       if(host.portfolioScroll){
         host.portfolioScroll.scrollTo(target,{
-          duration:Math.min(1.32,.54+distance/5200),
+          duration:Math.min(1.76,.72+distance/4300),
           easing:t=>t*t*(3-2*t)
         });
       }else target.scrollIntoView({behavior:reduced.matches||lightMode?'instant':'smooth'});
@@ -57,14 +81,28 @@ export function useSmoothScroll(){
         if(!entry.isIntersecting)continue;
         reveal.unobserve(entry.target);
         if(lightMode||reduced.matches||entry.boundingClientRect.top<0)continue;
-        const second=entry.target.matches('.tool-case,.work-wire,.letter,.route-art');
+        const second=entry.target.matches('.work-wire,.route-art');
         entry.target.animate([
           {opacity:.45,translate:'0 '+(second?28:18)+'px'},
           {opacity:1,translate:'0 0'}
         ],{duration:second?640:510,delay:second?60:0,fill:'backwards',easing:'cubic-bezier(.19,.85,.25,1)'});
       }
     },{rootMargin:'0px 0px -4% 0px'});
-    document.querySelectorAll('.scrap-bio,.scrap-right,.toolbox-title,.tool-case,.archive-head,.work-wire,.chapter,.travel-slip,.route-art,.letter').forEach(el=>reveal.observe(el));
+    document.querySelectorAll('.chapter:not(.skill-stack .chapter),.travel-slip,.route-art').forEach(el=>reveal.observe(el));
+    // Warm only the next row on touch screens, including after a filter change.
+    const nearby=new IntersectionObserver(entries=>{
+      for(const entry of entries)entry.target.classList.toggle('nearby',entry.isIntersecting);
+    },{rootMargin:'360px 0px'});
+    const wall=document.querySelector('#achievements .wall-note')?.parentElement;
+    function trackNotes(){
+      nearby.disconnect();
+      wall?.querySelectorAll('.wall-note').forEach(el=>nearby.observe(el));
+    }
+    const notes=new MutationObserver(trackNotes);
+    if(wall && !lightMode && !desktop.matches){
+      trackNotes();
+      notes.observe(wall,{childList:true});
+    }
     const visibility=new IntersectionObserver(entries=>{
       for(const entry of entries)entry.target.classList.toggle('resting',!entry.isIntersecting);
     },{rootMargin:'100px 0px'});
@@ -72,9 +110,11 @@ export function useSmoothScroll(){
 
     return ()=>{
       reset();
-      root.classList.remove('light-motion');
+      root.classList.remove('light-motion','simple-lens');
       reveal.disconnect();
       visibility.disconnect();
+      notes.disconnect();
+      nearby.disconnect();
       document.removeEventListener('click',navigate);
       desktop.removeEventListener('change',configure);
       reduced.removeEventListener('change',configure);

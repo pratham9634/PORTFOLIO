@@ -1,3 +1,4 @@
+import {GuideBadge} from './Engineer';
 import React, { useState } from 'react';
 import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import {
@@ -159,7 +160,7 @@ function Inspect({item}:{item:AchievementItem|CertificationItem}){
       {show && <>
         <button className="award-close" aria-label="Close details" onClick={()=>dialog.current?.close()}><X/></button>
         <small>{cert?item.issuer:item.event}</small>
-        <h3>{item.title}</h3>
+        <h3><GuideBadge kit={cert?'lens':'trophy'}/>{item.title}</h3>
         {cert?<><button className="inspect-note" aria-pressed={zoom} onClick={()=>setZoom(!zoom)}><Search size={17}/>{zoom?'Actual size':'Magnify 2×'}</button>
           <div className="credential-window" tabIndex={0}>
             <iframe title={item.title} className={zoom?'magnified':''} src={item.verifyUrl.replace(/\/view.*/,'/preview')}/>
@@ -257,7 +258,7 @@ const CodingProfileCard: React.FC<{ profile: CodingProfile }> = ({ profile }) =>
         </div>
 
         {/* Primary Main Stat Hero Box */}
-        <div className="my-3.5 p-3.5 rounded-xl bg-white/85 backdrop-blur-xs border-2 border-[#1c1917] shadow-[2px_2.5px_0px_#1c1917]">
+        <div className="my-3.5 p-3.5 rounded-xl bg-white/85 border-2 border-[#1c1917] shadow-[2px_2.5px_0px_#1c1917]">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-neutral-700">
               {profile.primaryStat.label}
@@ -615,6 +616,16 @@ export const Achievements: React.FC = () => {
           <small>05 / Achievements</small>
           <h2>My <em>trophy wall</em></h2>
           <p>Contest ranks, coding profiles and certificates.</p>
+          <details className="passport">
+            <summary>Developer passport</summary>
+            <div>
+              <div><small>01 / Education</small><b>Shivalik College</b>Computer Science · AI &amp; ML<br/>Expected July 2027</div>
+              <div><small>02 / Industry</small><b>ARGenie</b>Full Stack &amp; LLM Applications<br/>June – July 2026</div>
+              <div><small>03 / Contests</small><b>LeetCode · Top 10%</b>
+                <a href={CODING_PROFILES[0].profileUrl} target="_blank" rel="noreferrer">View coding profile ↗</a>
+              </div>
+            </div>
+          </details>
           {/* Category Filter Pills (Sketch Stamp Style with Spring Bounce) */}
           <div className="mt-8 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
             {CATEGORY_TABS.map((tab) => {

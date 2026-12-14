@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { Recruiter } from './Recruiter';
+import { ArrowUpRight } from 'lucide-react';
 
 const sections = [
   ['about', 'About me'], ['skills', 'Skills & tools'], ['projects', 'Selected projects'],
@@ -40,8 +41,8 @@ function GlassFilter({ id, width, height, radius }: {
     <svg width="0" height="0" aria-hidden="true" className="absolute">
       <filter id={id} x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
         <feImage href={map} width="100%" height="100%" preserveAspectRatio="none" result="lens" />
-        <feDisplacementMap in="SourceGraphic" in2="lens" scale="32" xChannelSelector="R" yChannelSelector="G" />
-        <feGaussianBlur stdDeviation="1.6" />
+        <feDisplacementMap in="SourceGraphic" in2="lens" scale="23" xChannelSelector="R" yChannelSelector="G" />
+        <feGaussianBlur stdDeviation="2.2" />
       </filter>
     </svg>
   ) : null;
@@ -69,7 +70,7 @@ export function Navbar() {
       if (!header.current?.contains(event.target as Node)) setOpen(false);
     };
     const key = (event: KeyboardEvent) => {
-      if (event.repeat || event.ctrlKey || event.altKey || event.metaKey ||
+      if (document.querySelector('dialog[open]') || event.repeat || event.ctrlKey || event.altKey || event.metaKey ||
           (event.target as HTMLElement).closest('input, textarea, select, [contenteditable=true], [role=dialog]')) return;
       if (event.key.toLowerCase() === 'm' || (open && event.key === 'Escape')) {
         event.preventDefault();
@@ -87,28 +88,56 @@ export function Navbar() {
     };
   }, [open]);
 
+  const [active,setActive]=useState('hero');
+  useEffect(()=>{
+    const items=['hero',...sections.map(([id])=>id),'footer'].map(id=>document.getElementById(id)!);
+    let frame=0,lastIndex=-1,positions:number[]=[];
+    function paint(){
+      frame=0;
+      const y=window.scrollY;
+      const index=positions.reduce((current,top,i)=>top<=y+innerHeight*.33?i:current,0);
+      if(index!==lastIndex){lastIndex=index;setActive(items[index].id)}
+    }
+    function schedule(){if(!frame)frame=requestAnimationFrame(paint)}
+    function measure(){
+      positions=items.map(el=>el.getBoundingClientRect().top+scrollY);
+      schedule();
+    }
+    const resize=new ResizeObserver(measure);
+    items.forEach(el=>resize.observe(el));
+    measure();
+    window.addEventListener('scroll',schedule,{passive:true});
+    window.addEventListener('resize',measure);
+    return ()=>{
+      resize.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll',schedule);
+      window.removeEventListener('resize',measure);
+    };
+  },[]);
+
   const close = () => setOpen(false);
   return (
-    <header ref={header} className="journal-header" data-glass={glass}>
+    <><header ref={header} className="journal-header" data-glass={glass} data-open={open} data-section={active}>
       {glass && <>
-        <GlassFilter id="nav-lens" width={340} height={56} radius={28} />
-        <GlassFilter id="index-lens" width={340} height={406} radius={26} />
+        <GlassFilter id="nav-lens" width={400} height={56} radius={28} />
+
       </>}
-      <a className="signature" href="#hero" onClick={close} aria-label="Pratham Petwal, home">
-        <strong>PP</strong><span>Pratham Petwal</span>
-      </a>
       <nav aria-label="Main navigation" className="glass-bar">
-        <a href="#projects" onClick={close}>Projects</a>
+        <a href="#projects" aria-current={active==='projects'?'location':undefined} onClick={close}>Projects</a>
         <a href="/PRATHAM_RESUME_J.pdf" target="_blank" rel="noopener noreferrer" onClick={close}>Résumé <ArrowUpRight size={15}/></a>
+        <button className="recruit-link" aria-label="Recruiter mode" aria-keyshortcuts="r" onClick={()=>{close();window.dispatchEvent(new Event('recruiter'))}}>Recruiter<span> mode</span></button>
         <button type="button" ref={toggle} onClick={() => setOpen(!open)}
           aria-expanded={open} aria-controls="journal-index" aria-keyshortcuts="m">
-          {open ? <X size={18}/> : <Menu size={18}/>} {open ? 'Close' : 'Menu'}
+          <i className="island-toggle" aria-hidden="true"/><span className="sr-only">{open ? 'Close menu' : 'Menu'}</span>
         </button>
       </nav>
-      <nav id="journal-index" aria-label="All sections" hidden={!open}>
+      <div className="island-expansion" aria-hidden={!open} ref={node=>{if(node)node.inert=!open}}>
+      <div><nav id="journal-index" aria-label="All sections">
         <div className="index-title">Journal index <kbd>Esc</kbd></div>
+        <a href="#hero" onClick={close} aria-current={active==='hero'?'location':undefined}><small>00</small>Home<ArrowUpRight size={17}/></a>
         {sections.map(([id, title], index) => (
-          <a key={id} href={'#' + id} onClick={close}>
+          <a key={id} href={'#' + id} aria-current={active===id?'location':undefined} onClick={close} style={{transitionDelay:open?index*27+'ms':'0ms'}}>
             <small>0{index + 1}</small>{title}<ArrowUpRight size={17}/>
           </a>
         ))}
@@ -117,7 +146,7 @@ export function Navbar() {
           <a href="https://www.linkedin.com/in/prathampetwal">LinkedIn</a>
           <a href="mailto:prathampetwal100@gmail.com">Email</a>
         </div>
-      </nav>
-    </header>
+      </nav></div></div>
+    </header><Recruiter/></>
   );
 }

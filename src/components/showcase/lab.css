@@ -1,0 +1,23 @@
+﻿.project-lab{margin:0 auto;padding:clamp(20px,4vw,48px);border-radius:14px;background:#f7f4ee;color:#192333;display:grid;gap:22px}
+.project-lab h3{font:700 clamp(25px,3.6vw,48px)/1.08 var(--font-heading);letter-spacing:-.04em}
+.project-lab small{font:600 11px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:#8e4a30}
+.project-lab p{max-width:72ch;line-height:1.65}
+.lab-panels,.lab-actions{display:flex;flex-wrap:wrap;gap:12px}
+.lab-panels>div{flex:1 1 150px;display:grid;align-content:start;gap:10px;padding:20px;border:1px solid #d9d1bf;border-radius:9px;background:#fffdf7}
+.lab-panels strong{font:700 clamp(21px,3vw,42px) var(--font-sans)}
+.project-lab button{padding:10px 15px;border-radius:7px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;background:#192333;color:#fffaf0}
+.project-lab button:hover,.project-lab button[aria-pressed=true]{background:#ebcea0;color:#192333}
+.project-lab button:disabled{opacity:.45}
+.project-lab svg{width:17px;height:17px}
+.project-lab input{display:block;width:min(100%,400px);accent-color:#192333;margin-top:10px}
+.project-lab [role=status]{border-left:3px solid #c7a36a;padding-left:14px}
+@media(max-width:780px){
+ .reader .reader-mode button{padding:9px 6px;gap:4px;font-size:11px}
+ .reader .reader-mode button svg{display:none}
+ .lab-panels>div{padding:12px;flex-basis:90px;font-size:12px}
+ .project-lab{gap:15px;font-size:14px}
+ .lab-actions{gap:8px}
+}
+
+.reader-bar .copy-journal{margin-right:auto}
+@media(max-width:780px){.reader-bar strong{max-width:calc(100% - 110px);font-size:19px}}

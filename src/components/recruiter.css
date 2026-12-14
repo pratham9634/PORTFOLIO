@@ -1,0 +1,56 @@
+.proof-note{position:absolute;right:4%;bottom:9%;z-index:6;text-align:left;display:grid;gap:4px;rotate:-3deg;padding:16px 20px;color:#192333;background:#faf3e1;box-shadow:3px 8px 18px #171f3130;border-radius:2px;transition:transform .3s}
+.proof-note::before{content:'';position:absolute;width:34%;height:17px;top:-8px;left:33%;background:#d2b980b8;rotate:6deg}
+.proof-note:hover{transform:translateY(-5px) rotate(3deg)}
+.proof-note small,.dossier small,.folio h3{font:600 11px var(--font-mono);letter-spacing:.08em;text-transform:uppercase}
+.proof-note strong{font:700 30px/1 var(--font-hand)}
+.proof-note span{font-size:12px}
+.studio-intro[aria-hidden=true] .proof-note{opacity:0}
+@media(max-width:1100px),(max-height:660px){.proof-note{display:none}}
+
+body:has(.dossier[open]){overflow:hidden}
+.dossier{margin:auto;padding:0;width:min(900px,95vw);max-height:92dvh;color:#192333;background:#fcf9f1;overscroll-behavior:contain;border-radius:12px;box-shadow:0 24px 86px #0b142966;user-select:text}
+.dossier::backdrop{background:#101b30c9}
+.folio{padding:0 clamp(18px,4vw,44px) 22px;border-top:5px solid #c7a36a;font:500 14px/1.55 var(--font-sans)}
+.folio svg{width:16px;height:16px}
+.folio :is(button,a),.brief-tools,.candidate,.brief-actions,.brief-project,.brief-project>div+div,.brief-links,.brief-row{display:flex;align-items:center;gap:8px}
+.folio :is(button,a){min-height:35px;font-weight:700}
+.folio :is(button,a):hover{color:#a04d32;text-decoration:underline}
+.brief-tools{position:sticky;top:0;padding:10px 0;background:#fcf9f1;border-bottom:1px solid #19233325;gap:20px;font-size:12px;z-index:1}
+.brief-tools small{margin-right:auto}
+.candidate,.brief-row,.brief-project{justify-content:space-between}
+.candidate{padding:20px 0}
+.candidate h2{font:700 clamp(29px,4vw,44px)/1 var(--font-heading);letter-spacing:-.05em}
+.candidate h2 em{font:400 1.15em/1 DiarySerif,serif;color:#984e37}
+.candidate p{font-weight:700;margin:6px 0}
+.candidate span,.brief-row span{color:#536579;font-size:13px}
+.brief-actions a{border:1px solid #192333;border-radius:8px;padding:8px 12px}
+.brief-actions a:first-child{background:#192333;color:#fffaf0}
+.brief-stats{display:grid;grid-template-columns:repeat(3,1fr);border-radius:8px;background:#192333;color:#f7f4ee;text-align:center;padding:14px 0;font-size:12px}
+.brief-stats a,.brief-stats div{display:grid;justify-items:center;gap:4px;align-content:start;padding:0 7px}
+.brief-stats a{border-left:1px solid #ffffff30;font-weight:500}
+.brief-stats strong{font:700 clamp(18px,2.6vw,28px)/1.1 var(--font-sans);color:#f2d59d}
+.brief-stats a:hover{color:white}
+.folio section{margin-top:20px}
+.folio h3{color:#85442f;margin-bottom:7px}
+.folio section p{color:#455369;margin-top:3px}
+.brief-project{padding:6px 0;border-bottom:1px solid #d6cbb9;gap:22px}
+.brief-project>div+div{font-size:12px;gap:14px;white-space:nowrap}
+.brief-project>div:first-child button{min-height:24px}
+.brief-links{border-top:1px solid #d6cbb9;gap:18px;margin-top:18px;flex-wrap:wrap;font-size:13px}
+.brief-links a:first-child{margin-right:auto}
+@media(prefers-reduced-motion:no-preference){.dossier[open]{animation:unseal .46s cubic-bezier(.19,.9,.24,1)}}
+@keyframes unseal{from{opacity:0;transform:perspective(1200px) translateY(28px) rotateX(-12deg)}}
+@media(max-width:690px){
+ .brief-tools{gap:10px}.brief-tools small{font-size:9px;letter-spacing:0}
+ .candidate,.brief-row,.brief-project{align-items:start;flex-direction:column;gap:6px}
+ .brief-stats{font-size:10px}.brief-stats strong{font-size:17px}
+ .brief-actions{margin-top:6px}.brief-links{gap:0 18px}
+ .folio :is(a,button){min-height:41px}
+}
+@media print{
+ @page{size:A4;margin:14mm}
+ body:has(.dossier[open]) main>:not(.dossier),.dossier .brief-tools,.dossier .brief-actions,.dossier .brief-project>div+div button{display:none!important}
+ .dossier[open]{position:static;margin:0;width:100%;max-height:none;overflow:visible;box-shadow:none;animation:none}
+ .dossier::backdrop{background:white}
+ .folio{font-size:11pt;padding:10px 16px}.brief-stats,.brief-stats strong{background:white;color:#192333}
+}

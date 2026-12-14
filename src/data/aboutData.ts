@@ -84,15 +84,15 @@ export interface AboutData {
 
 export const DEFAULT_ABOUT_DATA: AboutData = {
   header: {
-    badgeText: '[ 03 — Story & Philosophy ]',
+    badgeText: '01 / Story & Philosophy',
     sectionTitle: 'About & Practice',
-    description: 'A tactile glance inside my engineering sketchbook, philosophy, and learning milestones.',
+    description: 'A few pages from my engineering sketchbook.',
   },
   whoAmI: {
     title: 'WHO AM I?',
     roleHighlight: 'Full Stack Developer',
     description:
-      "I'm a passionate Full Stack Developer who loves building clean, user-friendly and impactful digital experiences.",
+      "I’m Pratham, a full-stack engineer. I build web applications and tools that help people search documents and check AI answers.",
     rotation: -2.5,
   },
   beliefs: {
@@ -142,10 +142,10 @@ export const DEFAULT_ABOUT_DATA: AboutData = {
     },
     {
       year: "2026+",
-      title: "Exploring AI",
+      title: "Applied AI",
       icon: "rocket",
       description:
-        "Expanding into AI engineering, LLM applications, RAG systems, vector databases, and intelligent software.",
+        "Built multilingual retrieval pipelines and a chatbot evaluation platform during my ARGenie internship.",
     },
   ],
 },
@@ -156,7 +156,7 @@ export const DEFAULT_ABOUT_DATA: AboutData = {
       { id: 'w2', label: 'Building Scalable Web Apps', icon: 'layers' },
       { id: 'w3', label: 'Problem Solving', icon: 'puzzle' },
       { id: 'w4', label: 'Learning New Technologies', icon: 'book' },
-      { id: 'w5' , label: 'Exploring AI', icon: 'rocket'},
+      { id: 'w5' , label: 'Applied AI', icon: 'rocket'},
     ],
   },
   polaroid: {

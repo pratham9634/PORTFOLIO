@@ -1,9 +1,9 @@
 ﻿.work-archive,.journal-dialog {
-  --forest:#18483b;--paper:#fcf7e9;--gold:#eebc68;--rule:#a896753f;
+  --forest:#192333;--paper:#fcf7e9;--gold:#eebc68;--rule:#a896753f;
   color:#25251f;font:500 15px/1.6 var(--font-sans);
 }
 .work-archive {
-  background:radial-gradient(#85653629 1px,transparent 1px) 0 0/19px 19px,#f7f2e7;
+  background:radial-gradient(#85653629 1px,transparent 1px) 0 0/19px 19px,#f7f4ee;
   padding:108px 0 50px;border-block:1px solid #a896754d;
 }
 .archive-head,.archive-tabs,.work-track {width:min(87vw,1130px);margin:auto}
@@ -50,7 +50,7 @@
 .wire-nav button:disabled,.reader-footer button:disabled {opacity:.32}
 .journal-dialog {position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;background:transparent;padding:0;margin:0;border:none;overflow:auto;overscroll-behavior:contain}
 .journal-dialog[open] {display:flex}
-.journal-dialog::backdrop {background:radial-gradient(ellipse at 48% 38%,#254d41,#0b1b18)}
+.journal-dialog::backdrop {background:radial-gradient(ellipse at 48% 38%,#344662,#0e1628)}
 .reader {margin:auto;width:min(92vw,1080px);padding:20px 0;color:var(--paper)}
 .reader-bar {margin-bottom:22px}
 .reader-bar strong {font:700 25px/1.1 var(--font-hand)}

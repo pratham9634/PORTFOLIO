@@ -1,87 +1,119 @@
-﻿import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Binary, Boxes, BrainCircuit, Braces, ChevronRight, Database, Layers, Server, Wrench } from 'lucide-react';
-import { drawers, icons, relatedProjects } from '../data/toolbox';
+﻿import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { ArrowUpRight, X } from 'lucide-react';
+import { SKILL_CATEGORIES } from '../data/skillCards';
+import { drawers, relatedProjects } from '../data/toolbox';
 import type { ProjectVolume } from '../data/projectsData';
 import { MagnifiedSheetModal } from './showcase/MagnifiedSheetModal';
+import { DEFAULT_TECH_IMAGES } from './ImageTrail';
+import { lightMode } from '../hooks/useSmoothScroll';
 import './toolbox.css';
 
-const symbols=[Layers,Server,Braces,Database,BrainCircuit,Binary,Wrench];
+// Match the original card labels to the current project index.
+const aliases:Record<string,string>={
+  'React.js':'React','Express.js':'Express','JavaScript (ES6+)':'JavaScript',
+  'JWT & Session Authentication':'JWT & sessions','CI&CD':'CI/CD'
+};
+const key=(s:string)=>(aliases[s]??s).toLowerCase().replace(/\s/g,'');
+const groups=[2,4,5,0,1,3,6];
 
-export function Skills() {
+export function Skills(){
   const section=useRef<HTMLElement>(null);
-  useEffect(()=>{
-    // Watch only the narrow strip behind the fixed signature.
-    let observer:IntersectionObserver;
-    function observeHeader(){
-      observer?.disconnect();
-      observer=new IntersectionObserver(([entry])=>{
-        document.documentElement.classList.toggle('in-toolbox',entry.isIntersecting);
-      },{rootMargin:'-48px 0px -'+Math.max(0,window.innerHeight-52)+'px 0px'});
-      if(section.current) observer.observe(section.current);
-    }
-    observeHeader();
-    window.addEventListener('resize',observeHeader);
-    return ()=>{
-      observer.disconnect();
-      window.removeEventListener('resize',observeHeader);
-      document.documentElement.classList.remove('in-toolbox');
-    };
-  },[]);
-  const [drawer,chooseDrawer]=useState(0);
-  const [slot,chooseSlot]=useState(0);
+  const [active,select]=useState<number|null>(null);
+  const [skill,pick]=useState('');
   const [project,read]=useState<ProjectVolume|null>(null);
-  const [expanded,setExpanded]=useState(false);
-  const tray=drawers[drawer];
-  const tool=tray.tools[slot];
-  const matches=relatedProjects(tool);
-  const Glyph=symbols[drawer] ?? Boxes;
+  const tool=active===null?undefined:drawers[groups[active]].tools.find(([name])=>key(name)===key(skill));
+  const matches=tool?relatedProjects(tool):[];
+  function toggle(i:number|null){
+    select(i===active?null:i);
+    pick('');
+  }
 
-  return <section ref={section} id="skills" className="toolbox" aria-labelledby="toolbox-title">
-    <div className="toolbox-title">
-      <div><p>02 / Skills &amp; practice</p><h2 id="toolbox-title">My <em>toolbox</em></h2></div>
-      <p>Open a drawer, then pick a tool<br/> to see where I use it.</p>
+  useEffect(()=>{
+    const root=section.current!;
+    if(lightMode)return;
+    const fine=matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+    const trail=Array.from(root.querySelectorAll<HTMLImageElement>('.tech-trail img'));
+    let lastX=0,lastY=0,cursor=0;
+    // Only animate after real pointer travel. No continuous render loop.
+    function move(event:PointerEvent){
+      if(!fine.matches || event.pointerType!=='mouse' || Math.hypot(event.clientX-lastX,event.clientY-lastY)<95)return;
+      lastX=event.clientX;lastY=event.clientY;
+      const item=trail[cursor++%trail.length], rect=root.getBoundingClientRect();
+      const at='translate3d('+(lastX-rect.left-24)+'px,'+(lastY-rect.top-24)+'px,0)';
+      item.getAnimations().forEach(a=>a.cancel());
+      item.animate([
+        {transform:at+' scale(.45)',opacity:0},
+        {transform:at+' scale(1)',opacity:.8,offset:.22},
+        {transform:at+' translateY(55px) rotate(16deg)',opacity:0}
+      ],{duration:630,easing:'ease-out'});
+    }
+    root.addEventListener('pointermove',move);
+    return ()=>root.removeEventListener('pointermove',move);
+  },[]);
+
+  useEffect(()=>{
+    if(active===null||project)return;
+    const dismiss=(e:PointerEvent)=>{
+      if(e.target instanceof Element && !e.target.closest('.skill-leaf'))toggle(null);
+    };
+    const escape=(e:KeyboardEvent)=>{if(e.key==='Escape')toggle(null)};
+    document.addEventListener('pointerdown',dismiss);
+    document.addEventListener('keydown',escape);
+    return ()=>{
+      document.removeEventListener('pointerdown',dismiss);
+      document.removeEventListener('keydown',escape);
+    };
+  },[active,project]);
+
+  return <section id="skills" ref={section} className="skill-stack tactile-menu-bg" aria-labelledby="skill-title">
+    <div className="tech-trail" aria-hidden="true">
+      {DEFAULT_TECH_IMAGES.map(src=><img key={src} src={src} alt="" loading="lazy"/>)}
     </div>
-    <div className="tool-case">
-      <div className="tool-handle" aria-hidden="true"/>
-      <div className="tool-drawers" role="group" aria-label="Skill categories">
-        {drawers.map(({label},i)=>{
-          const Symbol=symbols[i];
-          return <button key={label} aria-pressed={drawer===i} aria-controls="tool-tray"
-            onClick={()=>{chooseDrawer(i);chooseSlot(0);setExpanded(false)}}>
-            <Symbol size={18}/><span>{label}</span><i aria-hidden="true"/>
-          </button>;
-        })}
-      </div>
-      <div id="tool-tray" className="tool-tray">
-        <div className="tray-label"><span>Drawer 0{drawer+1}</span><strong>{tray.label}</strong><span>{tray.tools.length} tools</span></div>
-        <div className="tool-stickers" key={tray.label} role="group" aria-label={tray.label+' tools'}>
-          {tray.tools.map(([name],i)=>
-            <button key={name} aria-pressed={slot===i} aria-controls="tool-detail" onClick={()=>{chooseSlot(i);setExpanded(false)}}>
-              {icons[name]?<img loading="lazy" src={'/icons/'+icons[name]+'.svg'} alt=""/>:<Glyph size={22}/>}
-              {name}
-            </button>)}
-        </div>
-        <div className="tool-detail" id="tool-detail" aria-live="polite">
-          <div key={tool[0]}>
-            <h3>{tool[0]}</h3>
-            <p>{tool[1]}</p>
-          </div>
-          <div className="tool-projects">
-            {matches.length>0?<><h4>Project journals <span>{matches.length}</span></h4>
-              {matches.slice(0,expanded?matches.length:3).map(p=><button key={p.id} onClick={()=>read(p)}>
-                <span>{p.title}{p.category==='upcoming' && <small>Planned</small>}</span><ArrowUpRight size={16}/>
-              </button>)}
-              {matches.length>3 && <button className="more-matches" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
-                {expanded?'Show fewer':'Show '+(matches.length-3)+' more'}
-              </button>}</>:
-              <><h4>Practice notes</h4><p>No linked case study yet.</p>
-                <a href="#projects">Browse all projects <ChevronRight size={15}/></a></>}
-          </div>
-        </div>
-      </div>
+    <header className="chapter">
+      <small>02 / Technical stack</small>
+      <h2 id="skill-title">Skills &amp; <em>Expertise</em></h2>
+      <p>Open a card, then pick a skill to see where I’ve used it.</p>
+    </header>
+    <div className={'skill-fan'+(active!==null?' has-open':'')}>
+      {SKILL_CATEGORIES.map((card,i)=>{
+        const open=active===i, {y,rotate,zIndex}=card.config;
+        return <article key={card.id} className={'skill-leaf '+card.cardClass+(open?' is-open':'')}
+          style={{'--index':i-3,'--tilt':rotate+'deg','--rise':y+'px','--order':zIndex,'--accent':card.accentColor} as CSSProperties}>
+          <button type="button" aria-expanded={open} onClick={()=>toggle(i)}
+            className="leaf-toggle" aria-label={card.category}>
+            <span className={'leaf-tab bg-gradient-to-br '+card.gradient}>
+              <strong>{card.id}</strong><small>{card.skills.length} skills</small>
+              <span>{card.subtitle}</span>
+            </span>
+            <span className="leaf-title">{card.category}</span>
+            {open && <X className="leaf-close" size={26}/>}
+          </button>
+          {open?<div className="leaf-content lenis-prevent" data-lenis-prevent>
+            <div className="leaf-badges">
+              {card.skills.map(name=><button className={card.badgeClass} key={name}
+                aria-pressed={skill===name} onClick={()=>pick(name)}>{name}</button>)}
+            </div>
+            <div className="leaf-proof" aria-live="polite">
+              {tool?<><p>{tool[1]}</p>
+                {['FastAPI','Qdrant','React','RAG','Python'].includes(tool[0]) &&
+                  <a href="#timeline">ARGenie internship ↗</a>}
+                {matches.map(p=><button key={p.id} onClick={()=>read(p)}>{p.title}{p.category==='upcoming'?' (planned)':''}<ArrowUpRight size={16}/></button>)}
+                {!matches.length && <a href="#projects">Explore project journals ↗</a>}
+              </>:<p>Choose a skill to explore my work.</p>}
+            </div>
+          </div>:<div className="leaf-summary" aria-hidden="true">
+            <div className="leaf-badges">
+              {card.skills.slice(0,5).map(name=><span className={card.badgeClass} key={name}>{name}</span>)}
+              {card.skills.length>5 && <span>+{card.skills.length-5} more</span>}
+            </div>
+            <div className="leaf-hint">Open card <ArrowUpRight size={16}/></div>
+          </div>}
+        </article>
+      })}
     </div>
     {project && <MagnifiedSheetModal project={project} onClose={()=>read(null)}/>}
-  </section>;
+  </section>
 }
 
 export default Skills;
+

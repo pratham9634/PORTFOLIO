@@ -1,0 +1,74 @@
+﻿.drawing-sheet .pencil-axes,.compass-arm{transform-origin:702px 508px}
+.compass-arm{transform:rotate(-18deg);opacity:.83}
+/* The compass centre is 12% below the middle of the sheet. Converge
+   on the display's final position as the camera zooms through it. */
+.studio-stage[data-work=true] .drawing-sheet{
+  transform:translate(-.6%,max(-4.92svh,-2.95vw)) scale(.41);
+  opacity:0;transition:transform 1.28s cubic-bezier(.5,.03,.24,1),opacity .65s .38s
+}
+@media(max-width:1100px) and (orientation:portrait){
+  .studio-stage[data-work=true] .drawing-sheet{transform:translate(-.6%,calc(15svh - 4.92%)) scale(.41)}
+}
+[data-work=true] .compass-arm{transform:rotate(70deg);transition:transform 1.2s ease}
+[data-work=true] .pencil-axes{transition:transform .65s ease}
+.ink-portrait,.photo-stage,.draft-marks,.inspect-zone{position:absolute;inset:0;width:100%;height:100%}
+.ink-portrait,.draft-marks{transition:opacity .35s .48s}
+.draft-marks{color:#492f22;opacity:.55}
+.photo-stage{opacity:0;transition:opacity .38s .4s}
+[data-work=true] :is(.ink-portrait,.draft-marks){opacity:0;transition-delay:.16s}
+[data-work=true] .photo-stage{opacity:1;transition-delay:0s}
+.inspect-zone{
+  pointer-events:auto;cursor:crosshair;
+  clip-path:polygon(34% 0,66% 0,61% 26%,67% 31%,85% 38%,97% 61%,91% 75%,83% 77%,80% 100%,18% 100%,15% 77%,8% 74%,3% 62%,15% 38%,34% 31%,39% 26%)
+}
+.inspect-zone:disabled{pointer-events:none}
+.inspect-zone:focus-visible{background:#ef9e261f}
+.inspect-zone:focus-visible~.inspection .lens-rim{outline:3px solid #ae461e}
+.inspection{position:absolute;top:0;left:0;width:50%;aspect-ratio:1;pointer-events:none;z-index:4;opacity:0;transition:opacity .2s}
+.inspecting .inspection{opacity:1;will-change:transform}
+.lens-window,.lens-rim{position:absolute;inset:0;border-radius:50%;overflow:hidden}
+.lens-source{position:absolute;width:200%;height:300%;top:0;left:0}
+.lens-source>img{width:100%;height:100%;max-width:none}
+.lens-display{
+  position:absolute;left:25.46%;top:48.5%;width:49.61%;height:17.9%;
+  background:#080f0d;container-type:inline-size
+}
+.lens-rim{
+  border:2px solid #fff9;
+  box-shadow:0 0 0 1px #53341c66,0 5px 14px #2b211b42,inset 0 0 0 5px #fff9df4d,inset 0 2px 6px #2518054d;
+  background:linear-gradient(135deg,#fff5,transparent 32% 75%,#fff2);
+  transform:scale(.92);transition:transform .3s cubic-bezier(.22,.8,.24,1);
+}
+.inspecting .lens-rim{transform:none}
+.lens-rim:before,.lens-rim:after,.lens-rim i,.lens-rim b{content:'';position:absolute;inset:0}
+.lens-rim:before,.lens-rim:after{background:linear-gradient(90deg,#fff9 11%,transparent 11% 89%,#fff9 89%) center/100% 1.5px no-repeat}
+.lens-rim:after,.lens-rim b{rotate:90deg}
+.lens-rim i,.lens-rim b{background:linear-gradient(90deg,#fff9 38%,transparent 38% 62%,#fff9 62%) center/18px 1px no-repeat}
+.studio-stage[data-work=false] .studio-screen{background:transparent}
+.studio-stage[data-work=false] .studio-screen:after{display:none}
+.studio-stage[data-work=false] .studio-screen .screen-home,.studio-stage[data-work=false] .studio-screen em{color:#2b211b}
+.studio-stage[data-work=false] .studio-screen i{background:#84411f}
+.studio-intro .dive-hint{color:#2b211b;text-shadow:0 1px 2px #fff9ea,0 0 6px #fff9ea}
+@media(prefers-reduced-motion:reduce){.inspection,.lens-rim{transition:none}}
+
+
+.inspect-hint{
+  position:absolute;left:85%;top:32.5%;padding:5px 9px;border:1px solid #74462e55;
+  border-radius:5px;background:#fff6e2eb;color:#533928;white-space:nowrap;
+  font:500 clamp(10px,.83vw,13px)/1.25 var(--font-mono);
+  box-shadow:1px 3px 6px #45271114;transition:opacity .2s,translate .3s;
+}
+.inspect-hint:before{content:'';position:absolute;width:22%;right:100%;top:50%;border-top:1px solid #69361799}
+.inspect-hint span+span{display:none}
+.inspecting .inspect-hint,[data-work=true] .inspect-hint{opacity:0;translate:0 -6px}
+@media(hover:none),(pointer:coarse){
+  .inspect-hint{pointer-events:auto;cursor:pointer}
+  .inspecting .inspect-hint,[data-work=true] .inspect-hint{pointer-events:none}
+  .inspect-hint span:first-child{display:none}
+  .inspect-hint span+span{display:inline}
+}
+@media(orientation:portrait){
+  .inspect-hint{left:71%;top:20%;font-size:clamp(9px,2.45vw,12px);padding:4px 5px}
+}
+@media(max-width:360px) and (orientation:portrait){.inspect-hint{left:69%;font-size:9px}}
+@media(max-width:950px) and (orientation:landscape){.inspect-hint{left:72%;top:29%;font-size:9px}}

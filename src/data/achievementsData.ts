@@ -79,7 +79,7 @@ export const CODING_PROFILES: CodingProfile[] = [
     username: 'prathampetwal100',
     profileUrl: 'https://www.geeksforgeeks.org/profile/prathampetwal100',
     accentColor: '#16a34a',
-    badgeText: 'Top 3 in College Leaderboard',
+    badgeText: 'Campus leaderboard',
     primaryStat: {
       label: 'Questions Solved',
       value: '700+',
@@ -89,7 +89,7 @@ export const CODING_PROFILES: CodingProfile[] = [
     breakdown: [
       { label: 'Rating', value: '1700+', color: '#16a34a' },
       { label: 'Contests', value: '15+', color: '#0284c7' },
-      { label: 'Campus', value: 'Top 3', color: '#f59e0b' },
+      { label: 'Solved', value: '700+', color: '#f59e0b' },
     ],
     highlight: 'Shivalik College of Engineering (SCE) Dehradun • 700+ questions & 1700+ rating',
     noteColor: 'green',
@@ -167,12 +167,12 @@ export const CODING_PROFILES: CodingProfile[] = [
 export const ACHIEVEMENTS: AchievementItem[] = [
   {
     id: 'ach-gfg-top3',
-    title: 'Top 3 in College — GFG Campus Leaderboard',
+    title: '700+ problems solved on GeeksforGeeks',
     event: 'Shivalik College of Engineering (SCE) Dehradun',
     date: '2024 — 2025',
-    rankBadge: '🏆 Top 3 College Rank',
+    rankBadge: '700+ solved',
     description:
-      'Ranked among the Top 3 engineering students on the GeeksforGeeks Campus Leaderboard with 700+ problems solved, 1700+ rating, and consistent campus contest rankings.',
+      'Solved more than 700 problems and earned a 1700+ contest rating across 15+ contests.',
     tags: ['GeeksforGeeks', 'Campus Leader', '700+ Solved', 'DSA & Algorithms'],
     link: 'https://www.geeksforgeeks.org/profile/prathampetwal100',
     noteColor: 'green',

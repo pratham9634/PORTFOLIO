@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Copy, Check, ArrowUpRight } from 'lucide-react';
 import './evening.css';
+import {focusLamp} from './lamp';
 import { lightMode } from '../hooks/useSmoothScroll';
 
 const SOCIAL_LINKS = [
@@ -107,10 +108,9 @@ export const Contact: React.FC = () => {
     const el=scene.current!;
     const quiet=matchMedia('(prefers-reduced-motion: reduce), (hover:none) and (update:slow)');
     let frame=0;
-    const sun=el.querySelector<HTMLElement>('.sun-disc')!;
-    const stars=el.querySelector<HTMLElement>('.constellations')!;
     const sky=el.querySelector<HTMLElement>('.dusk')!;
-    let previous=-1;
+    const releaseLamp=focusLamp(sky,quiet,lightMode);
+
     const clamp=(n:number)=>Math.max(0,Math.min(n,1));
     function paint(){
       frame=0;
@@ -119,28 +119,30 @@ export const Contact: React.FC = () => {
         document.documentElement.classList.toggle('after-dark',rect.bottom<0);
         return;
       }
-      const t=lightMode || quiet.matches?1:clamp((innerHeight*.82-rect.top)/(rect.height-innerHeight*.18));
-      document.documentElement.classList.toggle('after-dark',rect.top<45 && t>.72);
-      if(previous===t)return;
-      previous=t;
-      const night=clamp((t-.43)*2.1);
-      sky.style.setProperty('--amber',String(clamp(t*2.2)));
-      sky.style.setProperty('--night',String(night));
-      stars.style.opacity=String(night);
-      sun.style.opacity=String(1-night);
-      sun.style.transform='translateY('+t*54+'svh)';
+      const dusk=lightMode||quiet.matches?1:clamp(-rect.top/Math.max(1,rect.height-innerHeight));
+      document.documentElement.classList.toggle('after-dark',rect.top<45 && dusk>.265);
+      const exit=clamp(1-rect.bottom/innerHeight);
+      sky.style.setProperty('--twilight',String(clamp(dusk*2.7)));
+      sky.style.setProperty('--lamp-fade',String(1-clamp(exit*3)));
     }
     function update(){if(!frame)frame=requestAnimationFrame(paint)}
     paint();
-    const observer=new IntersectionObserver(([entry])=>{
-      if(entry.isIntersecting) window.addEventListener('scroll',update,{passive:true});
+    const observer=new IntersectionObserver(()=>{
+      if(visible()) window.addEventListener('scroll',update,{passive:true});
       else window.removeEventListener('scroll',update);
       update();
     },{rootMargin:'150px'});
+    // Include the footer so a jump past Contact resets the header contrast.
+    function visible(){
+      const r=el.getBoundingClientRect();
+      return r.top<innerHeight+150 && r.bottom>-150;
+    }
     observer.observe(el);
+    observer.observe(document.getElementById('footer')!);
     window.addEventListener('resize',update);
     quiet.addEventListener('change',update);
     return ()=>{
+      releaseLamp();
       observer.disconnect();
       cancelAnimationFrame(frame);
       document.documentElement.classList.remove('after-dark');
@@ -160,24 +162,19 @@ export const Contact: React.FC = () => {
     pool.current.append(ring);
     ring.animate([{transform:'scale(.1)',opacity:.9},{transform:'scale(1.5)',opacity:0}],{duration:1350,easing:'ease-out'}).onfinish=()=>ring.remove();
   }
-  return <section id="contact" ref={scene} className="evening">
-    <div className="dusk" onPointerMove={ripple}>
-      <div className="sun-disc"/>
+  return <>
+    <div className="nightscape" aria-hidden="true">
+      <div className="midnight"/>
       <div className="constellations" aria-hidden="true">{Array.from({length:66},(_,i)=>
         <span key={i} style={{left:(i*37.23%100)+'%',top:(i*i*7.37%95)+'%',fontSize:10+i%11}}>{i%4?'·':'✧'}</span>)}</div>
-      <svg className="valley" viewBox="0 0 1440 390" preserveAspectRatio="none" aria-hidden="true">
-        <defs><path id="pine" d="M0 0l-9 21 4 -1 -10 19 6 -2 -11 20 17 -3v12h6V54l17 3 -11 -20 6 2 -10 -19 5 1z"/></defs>
-        <path fill="#355447" opacity=".36" d="M0 80L175 6 310 91 530 36 790 135 968 43 1034 70 1230 4 1440 84V390H0Z"/>
-        <path fill="#214c43" opacity=".75" d="M0 64Q162 18 390 140T947 120L1150 68 1250 95 1440 21V390H0Z"/>
-        <path fill="#12372f" d="M0 98 Q315 225 709 188T1440 86V390H0Z"/>
-        <g fill="#12372f">{Array.from({length:72},(_,i)=><use href="#pine" key={i} transform={'translate('+i*21+' '+(55+84*Math.sin(i/22))+') scale('+(1+(i*7%11)/10)+')'}/>)}</g>
-        <path fill="#092c27" d="M0 198Q735 174 1440 198V390H0Z"/>
-        <path stroke="#ffda89" opacity=".55" strokeWidth="3" d="M980 202h160m-197 9h123m-51 13h156m-161 12h71m-30 17h57m-38 24h18M200 232h96m22 8h41m310 -16h70"/>
-      </svg>
+      <div className="pines"/>
+    </div>
+    <section id="contact" ref={scene} className="evening" aria-label="Contact">
+    <div className="dusk" onPointerMove={ripple}>
       <div ref={pool} className="star-pool" aria-hidden="true"/>
       <div className="letter">
-        <small>06 / Contact</small>
-        <h2>You've reached the last page.<br/><em>Let's write the next one together.</em></h2>
+        <div className="availability"><i/> Open to full-stack and applied AI roles</div>
+        <h2>Let’s build <em>together.<svg viewBox="0 0 320 24" aria-hidden="true"><path d="M4 18Q125 -3 314 8Q202 6 71 21" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/></svg></em></h2>
         {['prathampetwal100@gmail.com','+919634496058'].map((value,i)=>
           <div className="address" key={value}>
             <a href={(i?'tel:':'mailto:')+value}>{i?'+91 9634496058':value}</a>
@@ -188,25 +185,28 @@ export const Contact: React.FC = () => {
         <nav aria-label="Social links">{SOCIAL_LINKS.map(s=><a key={s.name} target="_blank" rel="noopener noreferrer" href={s.href}>{s.icon}{s.name}<ArrowUpRight size={13}/></a>)}</nav>
         <LocalTime/>
       </div>
+      <div className="lamp-cone" aria-hidden="true"/><div className="lamp-focus" aria-hidden="true"/>
       <svg className="desk-light" viewBox="0 0 380 370" aria-hidden="true">
         <defs><linearGradient id="brass"><stop stopColor="#89542c"/><stop offset=".45" stopColor="#ffe193"/><stop offset="1" stopColor="#a06229"/></linearGradient>
-        <linearGradient id="beam" x2="0" y2="1"><stop stopColor="#ffe896" stopOpacity=".9"/><stop offset="1" stopColor="#ffbf50" stopOpacity="0"/></linearGradient></defs>
-        <path fill="url(#beam)" d="M85 102L-65 346H198L167 141Z"/>
-        <g stroke="#091f1c" strokeWidth="5" fill="url(#brass)" strokeLinejoin="round">
+        </defs>
+        <g stroke="#101929" strokeWidth="5" fill="url(#brass)" strokeLinejoin="round">
           <path d="M225 326l78 -169 -132 -111 -9 11 123 109 -76 157z"/>
           <path d="M199 321l74 -152 -115 -101 -8 8 107 98 -73 147z"/>
-          <circle cx="279" cy="163" r="19"/><circle cx="279" cy="163" r="7" fill="#1c463a"/>
-          <path d="M130 83l31 -41 24 18 -29 36Z"/>
+          <circle cx="279" cy="163" r="19"/><circle cx="279" cy="163" r="7" fill="#354964"/>
+          <path d="M122 116L171 55" strokeWidth="17"/><path d="M122 116L171 55" stroke="#c89349" strokeWidth="9"/>
+          <g className="lamp-shade">
           <circle cx="122" cy="116" r="25" fill="#fff7bf" className="filament"/>
-          <path fill="#275846" d="M63 92Q134 14 171 87L175 151Z"/>
-          <path d="M62 85l119 59 -6 12 -119 -59zM125 343q7 -30 87 -30t88 30Z"/>
-          <rect x="114" y="341" width="194" height="14" rx="6" fill="#24483c"/>
+          <path fill="#423435" d="M63 92Q134 14 171 87L175 151Z"/>
+          <path d="M62 85l119 59 -6 12 -119 -59z"/>
+          </g>
+          <path d="M125 343q7 -30 87 -30t88 30Z"/>
+          <rect x="114" y="341" width="194" height="14" rx="6" fill="#332725"/>
           <path d="M-150 355H440v17h-590z"/>
           <path fill="#aa5439" d="M-15 323H95v30H-15z"/><path fill="#fff2c7" d="M-8 329H90v17H-8z"/>
           <path fill="#edbc66" d="M0 297h79v24H0z"/>
         </g>
       </svg>
     </div>
-  </section>;
+  </section></>;
 };
 export default Contact;

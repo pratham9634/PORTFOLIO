@@ -1,4 +1,5 @@
 "use client";
+import {CrowdGuide} from './Engineer';
 
 import { gsap } from "gsap";
 import { lightMode } from '../hooks/useSmoothScroll';
@@ -334,6 +335,21 @@ export const Footer: React.FC = () => {
     return ()=>observer.disconnect();
   },[]);
 
+  function flyHome(event:React.MouseEvent<HTMLAnchorElement>){
+    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||lightMode||
+      matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    const plane=document.querySelector<SVGSVGElement>('.return-template')!.cloneNode(true) as SVGSVGElement;
+    plane.setAttribute('class','return-flight');
+    plane.style.display='block';
+    document.body.append(plane);
+    const flight=plane.animate([
+      {transform:'translate(-50%,0) rotate(-8deg)',opacity:0},
+      {transform:'translate(13vw,-15vh) rotate(-35deg)',opacity:1,offset:.2},
+      {transform:'translate(-16vw,-52vh) rotate(-78deg)',opacity:1,offset:.65},
+      {transform:'translate(12vw,-98vh) rotate(-12deg) scale(.55)',opacity:0}
+    ],{duration:1280,easing:'ease-in-out'});
+    flight.oncancel=flight.onfinish=()=>plane.remove();
+  }
   return <footer id="footer" ref={section}>
     <div className="sign-off">
       <h2 aria-label="Thanks for visiting.">
@@ -348,8 +364,13 @@ export const Footer: React.FC = () => {
         </span>
       </h2>
       <div className="credits">Crafted by Pratham Petwal · 2026</div>
-      <a href="#hero">Back to top <span aria-hidden="true">↑</span></a>
+      <svg className="return-template" style={{display:'none'}} viewBox="0 0 72 60" aria-hidden="true" stroke="#192333" strokeWidth="2" strokeLinejoin="round">
+        <path fill="#fffbef" d="M3 25L69 3 48 55 30 37 20 51 17 32Z"/>
+        <path fill="#e8bd6d" d="M17 32L69 3 30 37 20 51Z"/>
+      </svg>
+      <a href="#hero" onClick={flyHome}>Back to top <span aria-hidden="true">↑</span></a>
     </div>
+    <CrowdGuide/>
     <CrowdCanvas src="/images/peeps/crowd.webp" rows={15} cols={7} zoom={0.68}/>
   </footer>;
 };
