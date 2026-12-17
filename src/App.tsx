@@ -1,5 +1,7 @@
+import {useElasticEdges} from './hooks/useElasticEdges';
+import {DeskIntro} from './components/DeskIntro';
 import { useDaylight } from './hooks/useDaylight';
-﻿import React from 'react';
+import React from 'react';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
@@ -18,8 +20,10 @@ export const App: React.FC = () => {
   // Initialize Lenis smooth scroll engine
   useSmoothScroll();
   useDaylight();
+  useElasticEdges();
 
   return (
+    <>
     <main className="relative min-h-screen w-full select-none bg-[#fafaf9] overflow-x-clip">
       <Navbar />
 
@@ -51,6 +55,8 @@ export const App: React.FC = () => {
       <div className="story story-send" aria-hidden="true"/>
       <Footer />
     </main>
+    <DeskIntro/>
+    </>
   );
 };
 
